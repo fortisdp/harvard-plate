@@ -69,7 +69,7 @@ nav a{color:var(--mut);text-decoration:none;font-size:15px}nav a:hover{color:var
 .stage svg{position:relative;z-index:1;display:block;width:100%;height:auto;max-height:calc(100svh - 190px);margin:0 auto;-webkit-tap-highlight-color:transparent}
 .stage .lab{fill:var(--mut);font-family:var(--sans)}
 .por{cursor:pointer;transition:filter .2s}
-.por:hover{filter:url(#fPc) brightness(1.08) drop-shadow(0 0 6px rgba(255,211,92,.9))}
+.por:hover .pc{filter:brightness(1.1)}
 .pc{transform-box:fill-box;transform-origin:center}
 #food{transition:filter .8s}
 .meterArc{transition:stroke-dasharray .8s var(--ease),stroke .4s}
@@ -257,6 +257,7 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:15px;display:flex;g
       <feMerge><feMergeNode in="ds2"/><feMergeNode in="line"/><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/><feMergeNode in="hi"/></feMerge>
      </filter>
      <filter id="fGrease"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="18"/><feGaussianBlur stdDeviation="1.2"/></filter>
+     <filter id="fNv" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="2" dy="5" stdDeviation="3.5" flood-color="#2a1a0c" flood-opacity=".3"/></filter>
      <clipPath id="cPlate"><circle cx="500" cy="500" r="400"/></clipPath>
      <filter id="fSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
      <clipPath id="cWell"><circle id="cwc" cx="500" cy="500" r="332"/></clipPath>
@@ -559,6 +560,35 @@ const SH={
  mayo:r=>`<path d="${blob(r,30,12,.1)}" fill="#f8f3dd" stroke="#e2d7b4" stroke-width="2"/><path d="M-14 0A14 14 0 0 1 14 0A10 10 0 0 1 -6 0A6 6 0 0 1 6 0" fill="none" stroke="#e2d7b4" stroke-width="2.4"/>`,
  sourcream:r=>SH.mayo(r).replace(/#f8f3dd/,'#fffdf4'),
 };
+/* ---------- НОВЫЙ СТИЛЬ v5: рисованные иллюстрации с контуром ---------- */
+const K='#2a1a12',KW=2.6,ST=`stroke="${K}" stroke-width="${KW}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"`;
+const scal=(cx,cy,Rr,n,b,r)=>{let d='';const pts=[];for(let i=0;i<n;i++){const a=i/n*6.283+R(r,-.08,.08),rr=Rr*R(r,.92,1.05);pts.push([cx+Math.cos(a)*rr,cy+Math.sin(a)*rr])}pts.forEach((p,i)=>{const q=pts[(i+1)%n];d+=(i?'':`M${p[0].toFixed(1)} ${p[1].toFixed(1)}`)+`A${b} ${b} 0 0 1 ${q[0].toFixed(1)} ${q[1].toFixed(1)}`});return d+'Z'};
+const frill=(rx,ry,n,amp,r)=>{let d='';for(let i=0;i<=n*4;i++){const a=i/(n*4)*6.283,w=1+Math.sin(i*Math.PI/2)*amp*R(r,.6,1),x=Math.cos(a)*rx*w,y=Math.sin(a)*ry*w;d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d+'Z'};
+const NV={
+ tomato:r=>{const o=R(r,0,90);let s=`<circle r="30" fill="#e5382a" ${ST}/><path d="M29 6A30 30 0 0 1 -14 26.5L-12 22A25 25 0 0 0 24.5 5Z" fill="#b8241b"/><circle r="24.5" fill="#f4654a"/><path d="M22 9A24 24 0 0 1 -10 22" fill="none" stroke="#dd4733" stroke-width="5"/>`;
+  for(let k=0;k<4;k++){const a=o+k*90;s+=`<g transform="rotate(${a})"><path d="M5 -3C9 -13 21 -12 20 0C21 12 9 13 5 3Z" fill="#ffb547" stroke="#a8261a" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 4C13 8 18 6 19 2" fill="none" stroke="#f08b2a" stroke-width="2.4" stroke-linecap="round"/>${[[11,-4],[15,-6],[13,2],[17,1],[10,0]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2" ry="1.3" fill="#fff6d6" stroke="${K}" stroke-width=".7"/>`).join('')}</g>`}
+  return s+`<path d="M0 -5L2 -1L6 0L2 1L0 5L-2 1L-6 0L-2 -1Z" fill="#ffa184"/><path d="M-21 -11A23 23 0 0 1 -9 -22" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><circle cx="-5" cy="-25" r="1.8" fill="#fff"/>`},
+ cucumber:r=>`<circle r="24" fill="#3d7a28" ${ST}/><path d="M23 6A24 24 0 0 1 -8 22.5L-7 19A20 20 0 0 0 19.5 5Z" fill="#2a5c1b"/><circle r="20.5" fill="#9ccc5c"/><circle r="18.5" fill="#e6f4bf"/><path d="M15 9A18 18 0 0 1 -6 17" fill="none" stroke="#cfe59a" stroke-width="4"/><circle r="10" fill="#cde59a" stroke="#a9cc6e" stroke-width="1.2"/>${ring(6,6.5,(x,y,a)=>`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="2.6" ry="1.4" transform="rotate(${a} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#fbfde9" stroke="${K}" stroke-width=".7"/>`)}<path d="M-15 -8A17 17 0 0 1 -5 -16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+ carrot:r=>`<circle r="17" fill="#ef7a1a" ${ST}/><path d="M16 5A17 17 0 0 1 -7 15.5L-6 12.5A13.5 13.5 0 0 0 13 4Z" fill="#c95c0c"/><circle r="13" fill="#f99a3c"/><circle r="6.5" fill="#ffc46e" stroke="#e8862a" stroke-width="1.2"/>${ring(10,10.5,(x,y)=>`<line x1="${(x*.62).toFixed(1)}" y1="${(y*.62).toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e8862a" stroke-width="1.1" stroke-linecap="round"/>`)}<path d="M-11 -6A12 12 0 0 1 -4 -12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`,
+ broccoli:r=>{const crown=scal(0,-12,19,9,8,r),inner=scal(0,-12,12,7,6,r);let s=`<path d="M-7 34C-7 22 -6 10 -4 0L4 0C6 10 7 22 7 34Z" fill="#b6d97a" ${ST}/><path d="M2 32C3 22 3 12 2 4" fill="none" stroke="#e3f2c2" stroke-width="2.4" stroke-linecap="round"/><path d="M-3 12L-9 6M3 10L9 4" fill="none" stroke="${K}" stroke-width="7" stroke-linecap="round"/><path d="M-3 12L-9 6M3 10L9 4" fill="none" stroke="#b6d97a" stroke-width="3.6" stroke-linecap="round"/><ellipse cy="34" rx="7" ry="2.6" fill="#eef7d6" ${ST} stroke-width="1.6"/>`;
+  s+=`<path d="${crown}" fill="#3f9038" ${ST}/><path d="${crown}" fill="#2d6f2b" transform="translate(3 4) scale(.86)" opacity=".7"/><path d="${inner}" fill="#4fa443" stroke="#245a24" stroke-width="1.4"/>`;
+  for(let i=0;i<26;i++){const a=R(r,0,6.283),d=Math.sqrt(r())*16,x=Math.cos(a)*d,y=-12+Math.sin(a)*d,lt=x+y<-12;s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R(r,1.2,2).toFixed(1)}" fill="${lt?'#8bd66a':'#245a24'}"/>`}
+  return s+`<path d="M-15 -18A10 10 0 0 1 -6 -27" fill="none" stroke="#c8f0a6" stroke-width="2.6" stroke-linecap="round"/>`},
+ lettuce:r=>{const o=frill(26,36,9,.1,r),i2=frill(18,27,8,.12,r);return`<path d="${o}" fill="#77c043" ${ST}/><path d="${o}" fill="#4f9a2c" transform="translate(4 5) scale(.82)" opacity=".55"/><path d="${i2}" fill="#b8e27c" transform="translate(-2 -3)"/><path d="M0 34V-30" fill="none" stroke="#f1fadb" stroke-width="3.2" stroke-linecap="round"/><path d="M0 34V-30" fill="none" stroke="${K}" stroke-width=".8" opacity=".35"/>${[-18,-6,6,18].map(y=>`<path d="M0 ${y}Q-9 ${y-5} -16 ${y-11}M0 ${y}Q9 ${y-5} 16 ${y-11}" fill="none" stroke="#e6f5c4" stroke-width="1.8" stroke-linecap="round"/>`).join('')}<path d="M-12 -22Q-6 -30 2 -32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>`},
+ salmon:r=>{const F='M-46 4C-46 -16 -20 -24 10 -22C34 -20 48 -10 48 2C48 14 32 22 4 22C-26 22 -46 20 -46 4Z';let s=`<path d="${F}" fill="#9aa6ae" ${ST} transform="translate(0 4)"/><path d="${F}" fill="#f57d4b" ${ST}/><path d="M-40 2C-38 -12 -18 -18 10 -17C30 -15 42 -8 42 0C30 -10 -12 -12 -40 2Z" fill="#ffa877"/><path d="M-42 10C-20 20 24 20 44 8C40 16 26 20 4 20C-22 20 -38 18 -42 10Z" fill="#d95a30"/>`;
+  for(let i=-4;i<=4;i++){const x=i*9.5;if(Math.abs(x)<40)s+=`<path d="M${x-2} -${Math.abs(x)>28?10:15}Q${x+6} -1 ${x-2} ${Math.abs(x)>28?11:16}" fill="none" stroke="#ffe3d0" stroke-width="2.2" stroke-linecap="round"/>`}
+  for(const x of [-26,-11,4,19])s+=`<path d="M${x} -17L${x+10} 16" stroke="${K}" stroke-width="3.4" stroke-linecap="round" opacity=".75"/><path d="M${x+1} -14L${x+9} 12" stroke="#a8461e" stroke-width="1.4" stroke-linecap="round"/>`;
+  return s+`<path d="M-34 -12Q-10 -20 18 -16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/><g fill="#4aa14a" stroke="${K}" stroke-width="1.2"><path d="M24 -14l10 -8l-2 10z"/><path d="M30 -8l12 -2l-8 8z"/><path d="M20 -6l6 -12l4 10z"/></g>`},
+ chicken:r=>{const F='M-44 4C-44 -16 -16 -25 12 -21C36 -17 48 -5 46 7C44 19 24 24 -2 22C-28 20 -44 17 -44 4Z';let s=`<path d="${F}" fill="#e8a45c" ${ST}/><path d="M-40 10C-24 20 20 21 42 10C38 18 22 22 -2 21C-26 19 -38 16 -40 10Z" fill="#c4783a"/><path d="M-36 -4C-32 -14 -12 -19 12 -16C26 -14 36 -8 40 -2C26 -10 -10 -14 -36 -4Z" fill="#f7cf92"/>`;
+  for(const x of [-28,-14,0,14,28])s+=`<path d="M${x} -15L${x+11} 15" stroke="${K}" stroke-width="3.8" stroke-linecap="round" opacity=".8"/><path d="M${x+1} -12L${x+10} 12" stroke="#8a4a18" stroke-width="1.6" stroke-linecap="round"/>`;
+  for(let i=0;i<10;i++)s+=`<circle cx="${R(r,-34,36).toFixed(1)}" cy="${R(r,-10,12).toFixed(1)}" r="1" fill="${K}"/>`;
+  return s+`<path d="M-30 -11Q-8 -19 18 -14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/><g transform="translate(-30 8) rotate(-30)"><path d="M0 -10C7 -7 7 5 0 9C-7 5 -7 -7 0 -10Z" fill="#4aa14a" stroke="${K}" stroke-width="1.4"/><path d="M0 -8V8" stroke="#a6dd7e" stroke-width="1.2"/></g>`},
+ egg:r=>{const w=scal(0,0,22,8,13,r);return`<path d="${w}" fill="#fffdf7" ${ST}/><path d="${w}" fill="#eee5d4" transform="translate(4 4) scale(.8)" opacity=".7"/><path d="${w}" fill="#fffdf7" transform="translate(-2 -2) scale(.72)"/><circle cx="2" cy="1" r="10.5" fill="#ffb21f" ${ST}/><path d="M11 5A10 10 0 0 1 -2 11A11 11 0 0 0 11 5Z" fill="#ee8a0c"/><path d="M10 6A10 10 0 0 1 -4 10" fill="none" stroke="#ee8a0c" stroke-width="3" stroke-linecap="round"/><ellipse cx="-1.5" cy="-3" rx="3.6" ry="2.4" fill="#fff" transform="rotate(-30 -1.5 -3)"/>`},
+ buckwheat:r=>{const Rr=70,b=blob(r,Rr,16,.1);let s=`<path d="${b}" fill="#6e3d1e" ${ST}/>`;for(let i=0;i<300;i++){const d=Math.sqrt(r())*Rr*.92,a=R(r,0,6.283),x=Math.cos(a)*d,y=Math.sin(a)*d,lt=x+y<-14,c=lt?pick(r,['#c58448','#b2733d']):x+y>40?pick(r,['#5a2f15','#4e2812']):pick(r,['#8a5129','#7a4522','#9a6033']);s+=`<path d="M0 -3.4Q2.6 -1 3.2 2.4Q0 3.6 -3.2 2.4Q-2.6 -1 0 -3.4Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${R(r,0,360)|0})" fill="${c}" stroke="#3a1e0c" stroke-width=".6"/>`}
+  return s+`<path d="M-48 -26A60 60 0 0 1 -18 -56" fill="none" stroke="#e0a974" stroke-width="3" stroke-linecap="round" opacity=".7"/>`},
+ rice:r=>{const Rr=72,b=blob(r,Rr,16,.1);let s=`<path d="${b}" fill="#ece6d4" ${ST}/><path d="${b}" fill="#d9d0b6" transform="translate(8 8) scale(.85)" opacity=".7"/>`;for(let i=0;i<190;i++){const d=Math.sqrt(r())*Rr*.9,a=R(r,0,6.283),x=Math.cos(a)*d,y=Math.sin(a)*d,lt=x+y<0;s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="4.6" ry="2" transform="rotate(${R(r,0,180)|0} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${lt?'#ffffff':'#f4efe1'}" stroke="#a89c7c" stroke-width=".7"/>`}
+  return s+`<path d="M-50 -24A62 62 0 0 1 -20 -56" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>`},
+};
 const NOM={peas:46,flax:36,ramen:62,lavash:44,pizza:34,eggnoodle:70,mackerel:44,pollock:42,hummus:30,ketchup:26,yogurt:30,mustard:22,berries:10,lemon:27,pear:30,pelmeni:14,nuggets:14,cheese:16,radish:15,pumpkinv:11,eggplant:21,onion:20,thigh:32,rice:78,buckwheat:76,quinoa:74,bulgur:74,barley:76,oats:82,pasta:70,wwpasta:70,tuna:52,lentils:66,chickpeas:60,beans:60,cottage:58,corn:44,potato:40,fries:46,salmon:44,cod:42,avocado:39,oil:46,olive:46,sunoil:46,mayo:30,sourcream:30,lettuce:38,spinach:40,bread:36,wwbread:36,blueberry:10,grape:13,beet:9,tofu:11,walnut:13,almond:12,pumpkin:9,shrimp:22,herbs:20};
 const nom=s=>NOM[s]||32;
 const DENS=Math.PI*300*300/600;
@@ -663,13 +693,13 @@ const D=[
 const PR={};const LIST=D.map(([id,name,word,cat,gr,v,sh,n,x])=>{const k=gr/100;const p={id,name,word,cat,gr,sh,n,...(x||{}),kc:v[0]*k,p:v[1]*k,f:v[2]*k,c:v[3]*k,fb:v[4]*k};PR[id]=p;return p});
 const CCOL={veg:'#8fd178',fruit:'#ff7d8a',grain:'#f0b54a',protein:'#ff8f6b',fat:'#ffd35c',drink:'#8fd0ee'};
 
-function shapeOf(p,r){let s=SH[p.sh](r);if(p.tint)s=s.replace(/#ece8da/g,'#c9a874').replace(/#fffdf6/g,'#d9b986').replace(/#f5f1e4/g,'#cfae78').replace(/#fbf8ee/g,'#e2c696').replace(/#ddd7c4/g,'#a98552');return s}
+function shapeOf(p,r){if(NV[p.sh]){let s=NV[p.sh](r);if(p.tint)s=s.replace(/#ece6d4/g,'#c7a26c').replace(/#ffffff/g,'#e3c592').replace(/#f4efe1/g,'#d6b47f').replace(/#d9d0b6/g,'#a98552');return s}let s=SH[p.sh](r);if(p.tint)s=s.replace(/#ece8da/g,'#c9a874').replace(/#fffdf6/g,'#d9b986').replace(/#f5f1e4/g,'#cfae78').replace(/#fbf8ee/g,'#e2c696').replace(/#ddd7c4/g,'#a98552');return s}
 function icon(p){if(p.cat==='drink'){return`<svg viewBox="-45 -45 90 90" aria-hidden="true"><circle r="36" fill="rgba(210,235,235,.12)" stroke="rgba(255,255,255,.65)" stroke-width="3"/><circle r="29" fill="${p.col}" opacity="${p.op}"/><circle cx="-9" cy="-10" r="12" fill="#fff" opacity=".18"/></svg>`}
  const k=Math.min(1.25,36/nom(p.sh));return`<svg viewBox="-45 -45 90 90" aria-hidden="true"><g transform="scale(${k.toFixed(3)})">${shapeOf(p,rng(7))}</g></svg>`}
 
 /* ---------- состояние ---------- */
 let st={por:[],drink:null,uid:1};const hist=[];
-try{const s=JSON.parse(localStorage.getItem('hplate.v1')||'null');if(s&&Array.isArray(s.por))st={por:s.por.filter(x=>PR[x.p]),drink:PR[s.drink]?s.drink:null,uid:s.uid||1}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('hplate.v1')||'null');if(s&&Array.isArray(s.por))st={por:s.por.filter(x=>PR[x.p]).map(x=>(delete x.k,x)),drink:PR[s.drink]?s.drink:null,uid:s.uid||1}}catch(e){}
 const save=()=>{try{localStorage.setItem('hplate.v1',JSON.stringify(st))}catch(e){}};
 const snap=()=>{hist.push(JSON.stringify(st));if(hist.length>40)hist.shift();$('#undo').disabled=false};
 const counts=()=>{const c={};st.por.forEach(x=>c[x.p]=(c[x.p]||0)+1);return c};
@@ -757,7 +787,7 @@ function place(p,r){
  return best}
 function pieces(p,r){if(p.n===1)return[[0,0,R(r,-25,25),1]];const out=[],pr=nom(p.sh),cr=Math.min(80,22+p.n*6);
  for(let i=0;i<p.n;i++){let b=null,bs=-1;for(let t=0;t<14;t++){const a=R(r,0,6.283),d=Math.sqrt(r())*cr,x=Math.cos(a)*d,y=Math.sin(a)*d;let md=999;for(const q of out)md=Math.min(md,Math.hypot(q[0]-x,q[1]-y));if(md>bs){bs=md;b=[x,y]}}out.push([+b[0].toFixed(1),+b[1].toFixed(1),Math.round(R(r,0,360)),+R(r,.9,1.1).toFixed(2)])}return out}
-function porSVG(o){const k=kOf(o);return`<g class="por" data-u="${o.u}" transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)})" filter="url(#fPc)"><g transform="scale(${k})">${inner(o)}</g></g>`}
+function porSVG(o){const k=kOf(o);return`<g class="por" data-u="${o.u}" transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)})" filter="url(#${NV[PR[o.p].sh]?'fNv':'fPc'})"><g transform="scale(${k})">${inner(o)}</g></g>`}
 function drawAll(){food.innerHTML='';fats.innerHTML='';st.por.forEach(o=>insertPor(o,false));drawDrink(false)}
 function insertPor(o,anim){const p=PR[o.p],layer=p.cat==='fat'?fats:food,tmp=document.createElementNS('http://www.w3.org/2000/svg','g');tmp.innerHTML=porSVG(o);const el=tmp.firstChild;
  if(p.n===1&&p.cat!=='fat'&&!['salmon','cod','avocado','bread','wwbread'].includes(p.sh))layer.prepend(el);else layer.append(el);
