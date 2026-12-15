@@ -693,7 +693,8 @@ const D=[
 const PR={};const LIST=D.map(([id,name,word,cat,gr,v,sh,n,x])=>{const k=gr/100;const p={id,name,word,cat,gr,sh,n,...(x||{}),kc:v[0]*k,p:v[1]*k,f:v[2]*k,c:v[3]*k,fb:v[4]*k};PR[id]=p;return p});
 const CCOL={veg:'#8fd178',fruit:'#ff7d8a',grain:'#f0b54a',protein:'#ff8f6b',fat:'#ffd35c',drink:'#8fd0ee'};
 
-function shapeOf(p,r){if(NV[p.sh]){let s=NV[p.sh](r);if(p.tint)s=s.replace(/#ece6d4/g,'#c7a26c').replace(/#ffffff/g,'#e3c592').replace(/#f4efe1/g,'#d6b47f').replace(/#d9d0b6/g,'#a98552');return s}let s=SH[p.sh](r);if(p.tint)s=s.replace(/#ece8da/g,'#c9a874').replace(/#fffdf6/g,'#d9b986').replace(/#f5f1e4/g,'#cfae78').replace(/#fbf8ee/g,'#e2c696').replace(/#ddd7c4/g,'#a98552');return s}
+const IMG={salmon:[560,555,.454]};
+function shapeOf(p,r){if(IMG[p.id]){const[w,h]=IMG[p.id],S=110/Math.max(w,h);return`<image href="img/${p.id}.webp" x="${(-w*S/2).toFixed(1)}" y="${(-h*S/2).toFixed(1)}" width="${(w*S).toFixed(1)}" height="${(h*S).toFixed(1)}"/>`}if(NV[p.sh]){let s=NV[p.sh](r);if(p.tint)s=s.replace(/#ece6d4/g,'#c7a26c').replace(/#ffffff/g,'#e3c592').replace(/#f4efe1/g,'#d6b47f').replace(/#d9d0b6/g,'#a98552');return s}let s=SH[p.sh](r);if(p.tint)s=s.replace(/#ece8da/g,'#c9a874').replace(/#fffdf6/g,'#d9b986').replace(/#f5f1e4/g,'#cfae78').replace(/#fbf8ee/g,'#e2c696').replace(/#ddd7c4/g,'#a98552');return s}
 function icon(p){if(p.cat==='drink'){return`<svg viewBox="-45 -45 90 90" aria-hidden="true"><circle r="36" fill="rgba(210,235,235,.12)" stroke="rgba(255,255,255,.65)" stroke-width="3"/><circle r="29" fill="${p.col}" opacity="${p.op}"/><circle cx="-9" cy="-10" r="12" fill="#fff" opacity=".18"/></svg>`}
  const k=Math.min(1.25,36/nom(p.sh));return`<svg viewBox="-45 -45 90 90" aria-hidden="true"><g transform="scale(${k.toFixed(3)})">${shapeOf(p,rng(7))}</g></svg>`}
 
@@ -771,7 +772,7 @@ $('#meter').innerHTML=SEC.map((s,i)=>`<path d="${arc(424,s.a0,s.a1)}" fill="none
 const sv=$('#sv'),food=$('#food'),fats=$('#fats');
 function okSec(cat,x,y,pr,lv=0){const m=pr*.5+6,d=Math.hypot(x-CX,y-CY);if(d>WR-pr*.55+(lv>0?70+lv*70:0))return false;if(lv>.45)return true;if(cat==='veg'||cat==='fruit')return x<=CX-m;if(cat==='grain')return x>=CX+m&&y<=CY-m;return x>=CX+m&&y>=CY+m}
 function inner(o){const p=PR[o.p];return o.pcs.map((q,i)=>`<g transform="translate(${q[0]} ${q[1]}) rotate(${q[2]}) scale(${q[3]})"><g class="pc">${shapeOf(p,rng(o.s+i*101))}</g></g>`).join('')}
-let meas;function kOf(o){const p=PR[o.p];if(p.cat==='fat')return 1;if(o.k)return o.k;if(!meas){meas=document.createElementNS('http://www.w3.org/2000/svg','g');meas.setAttribute('visibility','hidden');sv.append(meas)}meas.innerHTML=inner(o);const b=meas.getBBox();meas.innerHTML='';const base=Math.max(150,b.width*b.height*.74);return o.k=+Math.max(.5,Math.min(5,Math.sqrt(ar(p)/base))).toFixed(3)}
+let meas;function kOf(o){const p=PR[o.p];if(p.cat==='fat')return 1;if(o.k)return o.k;if(!meas){meas=document.createElementNS('http://www.w3.org/2000/svg','g');meas.setAttribute('visibility','hidden');sv.append(meas)}meas.innerHTML=inner(o);const b=meas.getBBox();meas.innerHTML='';const base=Math.max(150,b.width*b.height*(IMG[p.id]?IMG[p.id][2]:.74));return o.k=+Math.max(.5,Math.min(5,Math.sqrt(ar(p)/base))).toFixed(3)}
 function place(p,r){
  if(p.cat==='fat')return[1092+R(r,-18,18),290+R(r,-18,18)];
  const pr=Math.sqrt(ar(p)/Math.PI)*.86,lv=load().lvl,free=lv>.45,lim=WR+(lv>0?60+lv*60:0),vf=c=>c==='veg'||c==='fruit';
@@ -787,7 +788,7 @@ function place(p,r){
  return best}
 function pieces(p,r){if(p.n===1)return[[0,0,R(r,-25,25),1]];const out=[],pr=nom(p.sh),cr=Math.min(80,22+p.n*6);
  for(let i=0;i<p.n;i++){let b=null,bs=-1;for(let t=0;t<14;t++){const a=R(r,0,6.283),d=Math.sqrt(r())*cr,x=Math.cos(a)*d,y=Math.sin(a)*d;let md=999;for(const q of out)md=Math.min(md,Math.hypot(q[0]-x,q[1]-y));if(md>bs){bs=md;b=[x,y]}}out.push([+b[0].toFixed(1),+b[1].toFixed(1),Math.round(R(r,0,360)),+R(r,.9,1.1).toFixed(2)])}return out}
-function porSVG(o){const k=kOf(o);return`<g class="por" data-u="${o.u}" transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)})" filter="url(#${NV[PR[o.p].sh]?'fNv':'fPc'})"><g transform="scale(${k})">${inner(o)}</g></g>`}
+function porSVG(o){const k=kOf(o);return`<g class="por" data-u="${o.u}" transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)})" filter="url(#${NV[PR[o.p].sh]||IMG[o.p]?'fNv':'fPc'})"><g transform="scale(${k})">${inner(o)}</g></g>`}
 function drawAll(){food.innerHTML='';fats.innerHTML='';st.por.forEach(o=>insertPor(o,false));drawDrink(false)}
 function insertPor(o,anim){const p=PR[o.p],layer=p.cat==='fat'?fats:food,tmp=document.createElementNS('http://www.w3.org/2000/svg','g');tmp.innerHTML=porSVG(o);const el=tmp.firstChild;
  if(p.n===1&&p.cat!=='fat'&&!['salmon','cod','avocado','bread','wwbread'].includes(p.sh))layer.prepend(el);else layer.append(el);
