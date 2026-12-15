@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Пилот: объёмные продукты</title>
+<style>body{margin:0;background:#f5efe3;font:16px 'Source Sans 3',system-ui,sans-serif;color:#231b18}h1{font:600 30px Georgia,serif;margin:24px 32px 4px}p{margin:0 32px 16px;color:#6b5f58}.row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:0 32px 32px}.cell{background:#fffaf0;border:1px solid #e3d9c8;border-radius:18px;padding:10px;text-align:center}.cell svg{width:100%;height:auto;display:block}</style></head><body>
+<h1>Пилот: новый объёмный стиль</h1><p>Лосось на гриле, гречка горкой, брокколи. Всё нарисовано кодом в SVG, без картинок.</p>
+<div class="row"><div class="cell"><svg id="s1" viewBox="0 0 300 240"></svg>Лосось</div><div class="cell"><svg id="s2" viewBox="0 0 300 240"></svg>Гречка</div><div class="cell"><svg id="s3" viewBox="0 0 300 240"></svg>Брокколи</div></div>
+<div class="row" style="grid-template-columns:1fr"><div class="cell"><svg id="s4" viewBox="0 0 600 420"></svg>Вместе на тарелке</div></div>
+<script>
+{
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const K='#33190c';
+const DEFS=`<defs>
+<filter id="blur6" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="6"/></filter><filter id="blur2"><feGaussianBlur stdDeviation="2"/></filter><filter id="blur1"><feGaussianBlur stdDeviation="1"/></filter>
+<radialGradient id="salTop" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#ffc39c"/><stop offset=".35" stop-color="#ff9a63"/><stop offset=".75" stop-color="#f06f37"/><stop offset="1" stop-color="#cf4f22"/></radialGradient>
+<linearGradient id="salSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0632f"/><stop offset=".55" stop-color="#b8441b"/><stop offset=".6" stop-color="#c9ccd0"/><stop offset=".8" stop-color="#8d979f"/><stop offset="1" stop-color="#5d666e"/></linearGradient>
+<linearGradient id="char" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a4a20" stop-opacity="0"/><stop offset=".25" stop-color="#5a230b"/><stop offset=".5" stop-color="#2a0f04"/><stop offset=".75" stop-color="#5a230b"/><stop offset="1" stop-color="#9a4a20" stop-opacity="0"/></linearGradient>
+<radialGradient id="lemRind" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff27a"/><stop offset=".7" stop-color="#f6cf1d"/><stop offset="1" stop-color="#d9a40c"/></radialGradient>
+<radialGradient id="lemPulp" cx=".5" cy=".9" r=".9"><stop offset="0" stop-color="#fffbe0"/><stop offset=".6" stop-color="#fff0a0"/><stop offset="1" stop-color="#f7d84a"/></radialGradient>
+<radialGradient id="dome" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#b87a45"/><stop offset=".5" stop-color="#7d4522"/><stop offset="1" stop-color="#3e1d0b"/></radialGradient>
+<radialGradient id="bud" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#8fd468"/><stop offset=".45" stop-color="#4c9a3a"/><stop offset="1" stop-color="#1d4f1f"/></radialGradient>
+<linearGradient id="stem" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f9e43"/><stop offset=".35" stop-color="#c8e59a"/><stop offset=".6" stop-color="#a7cf72"/><stop offset="1" stop-color="#5f8a36"/></linearGradient>
+<radialGradient id="cut" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#f4fadf"/><stop offset="1" stop-color="#c4df93"/></radialGradient>
+</defs>`;
+const f=n=>n.toFixed(1);
+/* ЛОСОСЬ: стейк в 3/4, толщина, кожа, гриль, глазурь, лимон, укроп */
+function salmon(cx,cy,s,seed){const r=rng(seed);const T=`M-78 -8C-80 -34 -36 -48 6 -46C48 -44 82 -30 84 -6C86 18 52 30 8 30C-38 30 -76 22 -78 -8Z`;
+ let o=`<g transform="translate(${cx} ${cy}) scale(${s})">`;
+ o+=`<ellipse cx="6" cy="44" rx="92" ry="20" fill="#3a2010" opacity=".35" filter="url(#blur6)"/>`;
+ o+=`<path d="${T}" transform="translate(0 16)" fill="url(#salSide)" stroke="${K}" stroke-width="3"/>`;
+ o+=`<path d="M-78 -8L-78 8M84 -6L84 10" stroke="${K}" stroke-width="3"/>`;
+ o+=`<path d="${T}" fill="url(#salTop)" stroke="${K}" stroke-width="3"/>`;
+ // мышечные слои
+ for(let i=-6;i<=6;i++){const x=i*12.5,h=34-Math.abs(i)*3.4;o+=`<path d="M${f(x-6)} ${f(-h)}Q${f(x+10)} ${f(-6)} ${f(x-6)} ${f(h*.75)}" fill="none" stroke="#ffe7d8" stroke-width="${f(3.2-Math.abs(i)*.2)}" stroke-linecap="round" opacity=".85"/><path d="M${f(x-3)} ${f(-h+3)}Q${f(x+12)} ${f(-4)} ${f(x-3)} ${f(h*.75-2)}" fill="none" stroke="#e0602c" stroke-width="1.2" opacity=".5"/>`}
+ // гриль
+ for(const x of [-52,-22,8,38]){o+=`<path d="M${x} -40C${x+6} -20 ${x+12} 4 ${x+18} 26" stroke="url(#char)" stroke-width="11" stroke-linecap="round" opacity=".9"/><path d="M${x+2} -36C${x+7} -18 ${x+12} 2 ${x+16} 20" stroke="#1d0a02" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><path d="M${x+8} -34C${x+13} -16 ${x+18} 4 ${x+22} 18" stroke="#ffb07a" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>`}
+ // глазурь и блики
+ o+=`<path d="M-60 -24C-30 -40 10 -40 50 -30" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".35" filter="url(#blur2)"/><path d="M-50 -27C-24 -38 6 -38 34 -33" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>`;
+ for(let i=0;i<9;i++)o+=`<ellipse cx="${f(-60+r()*120)}" cy="${f(-30+r()*44)}" rx="${f(1.5+r()*2)}" ry="${f(1+r())}" fill="#fff" opacity=".85"/>`;
+ for(let i=0;i<22;i++)o+=`<circle cx="${f(-64+r()*130)}" cy="${f(-30+r()*48)}" r="${f(.8+r()*1)}" fill="#2a1206"/>`;
+ // лимон
+ o+=`<g transform="translate(60 -26) rotate(-18)"><path d="M-30 6A30 26 0 0 1 30 6Z" fill="url(#lemRind)" stroke="${K}" stroke-width="2.6"/><path d="M-30 6A30 26 0 0 1 30 6L24 6A24 20 0 0 0 -24 6Z" fill="#fffbe8"/><path d="M-22 6A22 18 0 0 1 22 6Z" fill="url(#lemPulp)"/>${[-60,-30,0,30,60].map(a=>`<line x1="0" y1="6" x2="${f(Math.sin(a*Math.PI/180)*21)}" y2="${f(6-Math.cos(a*Math.PI/180)*17)}" stroke="#fffbe8" stroke-width="1.8"/>`).join('')}<path d="M-30 6H30" stroke="${K}" stroke-width="2.6"/><path d="M-20 -8Q-8 -18 8 -18" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></g>`;
+ // укроп
+ o+=`<g transform="translate(-34 -30) rotate(-20)" fill="none" stroke-linecap="round"><path d="M0 0C10 -6 22 -8 34 -6" stroke="#2f6e22" stroke-width="2.2"/>`;for(let i=0;i<7;i++){const x=4+i*4.6;for(const sg of [-1,1])o+=`<path d="M${f(x)} ${f(-2-i*.5)}l${f(3+r()*2)} ${f(sg*(5+r()*3))}" stroke="${['#3f8f2e','#5fb045','#2f6e22'][i%3]}" stroke-width="1.6"/>`}o+=`</g>`;
+ return o+`</g>`}
+/* ГРЕЧКА: горка с освещением, отдельные ядрышки */
+function buck(cx,cy,s,seed){const r=rng(seed);let o=`<g transform="translate(${cx} ${cy}) scale(${s})"><ellipse cx="4" cy="30" rx="84" ry="22" fill="#3a2010" opacity=".35" filter="url(#blur6)"/>`;
+ o+=`<path d="M-80 22C-84 -6 -56 -44 -6 -48C44 -50 82 -14 80 18C78 38 40 44 0 44C-40 44 -78 40 -80 22Z" fill="url(#dome)" stroke="${K}" stroke-width="3"/>`;
+ const ks=[];for(let i=0;i<620;i++){const a=r()*Math.PI*2,d=Math.sqrt(r());const x=Math.cos(a)*d*78,yb=Math.sin(a)*d*24+18;const h=(1-d*d)*62;const y=yb-h;ks.push([x,y,d,a])}
+ ks.sort((p,q)=>p[1]-q[1]);
+ for(const[x,y,d,a]of ks){const nx=Math.cos(a)*d,ny=Math.sin(a)*d-.6;const lit=Math.max(0,Math.min(1,.55-nx*.45-ny*.4+ (r()-.5)*.25));const c=lit>.75?'#d69a5e':lit>.55?'#b47440':lit>.38?'#8f552a':lit>.2?'#6b3a1a':'#4a240e';const rot=r()*360;
+  o+=`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)})"><path d="M0 -4.6Q3.6 -1.4 4.2 3Q0 4.8 -4.2 3Q-3.6 -1.4 0 -4.6Z" fill="${c}" stroke="#2c1306" stroke-width=".8"/><path d="M0 -4.2V3.6M0 -.4L3.6 2.6M0 -.4L-3.6 2.6" stroke="#2c1306" stroke-width=".45" opacity=".55"/>${lit>.62?`<circle cx="-1.2" cy="-1.4" r="1" fill="#ffe2bd" opacity=".9"/>`:''}</g>`}
+ o+=`<g transform="translate(-10 -46)"><path d="M0 0C6 -10 18 -12 22 -4C14 -2 6 0 0 0Z" fill="#4aa13a" stroke="${K}" stroke-width="1.6"/><path d="M0 0C-8 -8 -18 -6 -20 2C-12 3 -6 2 0 0Z" fill="#5fb045" stroke="${K}" stroke-width="1.6"/><path d="M0 0C2 -12 -2 -20 -8 -22C-8 -14 -4 -6 0 0Z" fill="#3f8f2e" stroke="${K}" stroke-width="1.6"/><path d="M0 0L14 -6M0 0L-14 -2M0 0L-6 -16" stroke="#bfe79f" stroke-width="1"/></g>`;
+ o+=`<path d="M-52 -22C-40 -38 -20 -46 2 -46" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".16" filter="url(#blur2)"/>`;
+ return o+`</g>`}
+/* БРОККОЛИ: три соцветия, объём из подкуполов и бутонов */
+function floret(x,y,sc,rot,r){let o=`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${sc})">`;
+ o+=`<path d="M-11 70C-10 50 -9 30 -8 10L8 10C9 30 10 50 11 70Z" fill="url(#stem)" stroke="${K}" stroke-width="2.6"/><ellipse cx="0" cy="70" rx="11" ry="4.6" fill="url(#cut)" stroke="${K}" stroke-width="2.2"/><path d="M-6 30L-22 12M6 26L22 8" stroke="${K}" stroke-width="11" stroke-linecap="round"/><path d="M-6 30L-22 12M6 26L22 8" stroke="url(#stem)" stroke-width="7" stroke-linecap="round"/><path d="M2 66C3 46 3 28 2 14" stroke="#e6f5c6" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>`;
+ const sub=[[-26,-2,17],[26,-4,17],[-14,-22,19],[14,-24,19],[0,-6,20],[-30,-22,13],[30,-24,13],[0,-38,15]];
+ o+=`<path d="M-44 -6C-50 -30 -30 -56 0 -56C30 -56 50 -30 44 -6C40 10 20 14 0 14C-20 14 -40 10 -44 -6Z" fill="#163d17" stroke="${K}" stroke-width="3"/>`;
+ for(const[sx,sy,sr]of sub.sort((a,b)=>a[1]-b[1])){o+=`<circle cx="${sx}" cy="${sy}" r="${sr}" fill="url(#bud)"/>`;const n=Math.round(sr*2.4);for(let i=0;i<n;i++){const a=r()*Math.PI*2,d=Math.sqrt(r())*sr*.85,bx=sx+Math.cos(a)*d,by=sy+Math.sin(a)*d;const lit=.5-Math.cos(a)*d/sr*.45-Math.sin(a)*d/sr*.45;const c=lit>.7?'#a8e27e':lit>.5?'#6cbc4f':lit>.32?'#3f8a35':'#245a24';o+=`<circle cx="${f(bx)}" cy="${f(by)}" r="${f(1.6+r()*1.6)}" fill="${c}"/>${lit>.7&&r()<.5?`<circle cx="${f(bx-.6)}" cy="${f(by-.7)}" r=".7" fill="#e8ffd6"/>`:''}`}
+  o+=`<path d="M${f(sx+sr*.95)} ${f(sy+sr*.3)}A${sr} ${sr} 0 0 1 ${f(sx-sr*.3)} ${f(sy+sr*.95)}" fill="none" stroke="#163d17" stroke-width="2.4" opacity=".7"/>`}
+ return o+`</g>`}
+function broc(cx,cy,s,seed){const r=rng(seed);let o=`<g transform="translate(${cx} ${cy}) scale(${s})"><ellipse cx="0" cy="56" rx="90" ry="18" fill="#3a2010" opacity=".3" filter="url(#blur6)"/>`;o+=floret(-44,-4,.78,-24,r)+floret(46,0,.78,22,r)+floret(0,-14,.92,0,r);return o+`</g>`}
+const set=(id,html)=>document.getElementById(id).innerHTML=DEFS+html;
+set('s1',salmon(150,125,1.25,3));set('s2',buck(150,140,1.4,5));set('s3',broc(150,120,1.15,7));
+set('s4',`<ellipse cx="300" cy="222" rx="280" ry="186" fill="#3a2010" opacity=".25" filter="url(#blur6)"/><ellipse cx="300" cy="210" rx="270" ry="180" fill="#fbfbf7" stroke="#d9dccf" stroke-width="3"/><ellipse cx="300" cy="214" rx="210" ry="136" fill="#f1f2ec"/>`+buck(390,170,1.05,5)+salmon(400,282,1.05,3)+broc(200,212,1.15,7));
+}
+</script></body></html>
