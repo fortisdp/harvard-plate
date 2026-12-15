@@ -1,69 +1,77 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-scheme="crimson">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Гарвардская тарелка</title>
-<meta name="claude:search" content="Интерактивный конструктор гарвардской тарелки: добавляешь продукты, и они с анимацией ложатся в свою часть большой нарисованной тарелки. Сайт сразу считает калории, белки, жиры, углеводы и клетчатку и ставит балл от 1 до 100 с объяснением. Тёмно-зелёный фон, белая керамическая тарелка, стакан с напитком и соусница рядом. Похоже на калькулятор питания или планировщик здорового обеда.">
+<meta name="claude:search" content="Интерактивный конструктор гарвардской тарелки: добавляешь продукты, и они с анимацией ложатся в свою часть большой нарисованной тарелки, а при перебое тарелка переполняется. Сайт считает калории и КБЖУ, ставит балл от 1 до 100, ведёт календарь дней правильного питания и рассказывает о принципах и спортсменах с похожим рационом. Три цветовые схемы: слоновая кость с малиновым, тёмно-зелёная и графитовая.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: тёплый, уверенный, как хороший кулинарный журнал, но живой и игровой
-   IDEA: стол с белой керамической тарелкой, рядом соусница и стакан; еду кладёшь руками
-   PICTURE: большая тарелка сверху, нарисованная в SVG, еда падает кусочками в свой сектор
-   COLOUR and TYPE: базиликовый зелёный фон, белая керамика, томатный акцент, лимонный для подсказок; Playfair Display курсив + Onest
-   LAYOUT: каталог слева, тарелка в центре, балл и КБЖУ справа; ниже правила, методика, источники */
-:root{color-scheme:dark;--bg:#163327;--bg2:#1c3d2f;--bg3:#11291f;--line:rgba(244,241,232,.12);--ink:#f4f1e8;--mut:rgba(244,241,232,.64);--tom:#ff6a3d;--lem:#ffd35c;--veg:#8fd178;--grn:#f0b54a;--pro:#ff8f6b;--ok:#93dd7c;--ease:cubic-bezier(.22,.8,.24,1)}
+/* VOICE: спокойный, академичный, как издание Гарвардской школы общественного здравоохранения, но живой и игровой
+   IDEA: обеденный стол с салфеткой и белой керамической тарелкой; еду кладёшь руками, лишнее видно сразу
+   PICTURE: большая SVG-тарелка, еда падает кусочками в свой сектор, при перебое тарелка переполняется и пачкается
+   COLOUR and TYPE: три схемы (Гарвард: слоновая кость + малиновый; Базилик; Графит); Crimson Pro + Source Sans 3
+   LAYOUT: каталог слева, тарелка в центре, балл и КБЖУ справа; ниже трекер дней, принципы, спортсмены, методика */
+:root,[data-scheme=crimson]{color-scheme:light;--bg:#f5efe3;--bg3:#ece3d1;--panel:#fffaf0;--ink:#231b18;--acc:#a51c30;--accInk:#fff;--mat:#e6dac4;--matLine:#a51c30;--ok:#2f8a3e;--warn:#c88a00;--bad:#c4312b;--hdr:rgba(245,239,227,.9);--meterBg:rgba(35,27,24,.10);--shadow:rgba(60,30,10,.22)}
+[data-scheme=basil]{color-scheme:dark;--bg:#163327;--bg3:#11291f;--panel:rgba(10,30,22,.5);--ink:#f4f1e8;--acc:#ff6a3d;--accInk:#2a0d02;--mat:#1d4434;--matLine:#ffd35c;--ok:#93dd7c;--warn:#ffd35c;--bad:#ff6a3d;--hdr:rgba(22,51,39,.88);--meterBg:rgba(255,255,255,.1);--shadow:rgba(0,10,5,.6)}
+[data-scheme=slate]{color-scheme:dark;--bg:#1b1e22;--bg3:#15171a;--panel:#22262b;--ink:#eeece6;--acc:#e0566a;--accInk:#fff;--mat:#2a2f35;--matLine:#c9b27c;--ok:#8fd19a;--warn:#e6c066;--bad:#ff7a6b;--hdr:rgba(27,30,34,.9);--meterBg:rgba(255,255,255,.1);--shadow:rgba(0,0,0,.6)}
+:root{--mut:color-mix(in srgb,var(--ink) 64%,transparent);--line:color-mix(in srgb,var(--ink) 13%,transparent);--soft:color-mix(in srgb,var(--ink) 6%,transparent);--soft2:color-mix(in srgb,var(--ink) 11%,transparent);--ease:cubic-bezier(.22,.8,.24,1);--serif:"Crimson Pro",Georgia,"Times New Roman",serif;--sans:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;
-background-image:radial-gradient(ellipse at 45% 38%,rgba(255,255,255,.07),transparent 60%),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 2px,transparent 2px 6px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 6px);background-attachment:fixed}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip;transition:background .4s,color .4s}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--lem);outline-offset:2px}
-a{color:var(--lem)}
-.serif{font-family:"Playfair Display",Georgia,serif}
-header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:12px max(2vw,16px);background:rgba(22,51,39,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;text-decoration:none;color:var(--ink);white-space:nowrap}
-.logo i{font:italic 600 22px "Playfair Display",serif;color:var(--lem)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:20px;padding:10px max(2vw,16px);background:var(--hdr);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.logo i{font:600 25px/1 var(--serif);font-style:normal;letter-spacing:.01em}
+.logo span{font:400 15px var(--sans);color:var(--mut);border-left:1px solid var(--line);padding-left:10px}
 nav{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto}
 nav a{color:var(--mut);text-decoration:none;font-size:15px}nav a:hover{color:var(--ink)}
-.btn{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:999px;padding:9px 16px;min-height:40px;font-size:14px;font-weight:500;transition:background .2s,transform .2s}
-.btn:hover{background:rgba(255,255,255,.13);transform:translateY(-1px)}
-.btn.main{background:var(--tom);border-color:var(--tom);color:#2a0d02;font-weight:600}.btn.main:hover{background:#ff7f58}
+.schemes{display:flex;align-items:center;gap:6px}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);padding:0;background:conic-gradient(var(--a) 0 50%,var(--b) 0)}
+.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+.streakChip{font-size:14px;color:var(--mut);white-space:nowrap;text-decoration:none}.streakChip b{color:var(--ink)}
+.btn{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:9px 16px;min-height:42px;font-size:15px;font-weight:600;transition:background .2s,transform .2s}
+.btn:hover{background:var(--soft2);transform:translateY(-1px)}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--accInk)}.btn.main:hover{filter:brightness(1.08)}
 .btn:disabled{opacity:.4;cursor:default;transform:none}
 
-.app{display:grid;grid-template-columns:320px minmax(0,1fr) 340px;gap:18px;padding:16px max(2vw,16px) 28px;max-width:1680px;margin:0 auto}
-.panel{background:rgba(10,30,22,.45);border:1px solid var(--line);border-radius:22px;padding:16px}
-.cat{display:flex;flex-direction:column;max-height:calc(100svh - 100px);position:sticky;top:84px}
-.cat h2,.side h2{font:600 15px Onest,sans-serif;margin:0 0 10px;color:var(--mut)}
-.search{width:100%;font-size:16px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--ink);margin-bottom:10px}
-.search::placeholder{color:rgba(244,241,232,.45)}
+.app{display:grid;grid-template-columns:320px minmax(0,1fr) 340px;gap:18px;padding:16px max(2vw,16px) 28px;max-width:1680px;margin:0 auto;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 1px 0 var(--soft)}
+.cat{display:flex;flex-direction:column;height:min(860px,calc(100svh - 96px));min-height:560px}
+.cat h2,.side h2{font:600 15px var(--sans);margin:0 0 10px;color:var(--mut)}
+.search{width:100%;font-size:16px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);margin-bottom:10px}
+.search::placeholder{color:var(--mut)}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .tab{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 12px;font-size:14px;color:var(--mut);min-height:36px}
-.tab[aria-pressed=true]{background:var(--ink);color:#163327;border-color:var(--ink);font-weight:600}
-.list{overflow-y:auto;margin:0 -6px;padding:0 6px;flex:1;scrollbar-width:thin}
-.row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:14px;padding:6px 8px;min-height:56px;transition:background .15s}
-.row:hover,.row:focus-visible{background:rgba(255,255,255,.07)}
-.row.on{background:rgba(255,211,92,.10)}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.list{overflow-y:auto;margin:0 -6px;padding:0 6px;flex:1;scrollbar-width:thin;overscroll-behavior:contain}
+.row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:12px;padding:6px 8px;min-height:56px;transition:background .15s}
+.row:hover,.row:focus-visible{background:var(--soft)}
+.row.on{background:color-mix(in srgb,var(--acc) 10%,transparent)}
 .row svg{width:46px;height:46px;transition:transform .3s var(--ease)}
 .row:hover svg{transform:scale(1.12) rotate(-6deg)}
-.row b{display:block;font-weight:500;font-size:15px;line-height:1.25}
+.row b{display:block;font-weight:600;font-size:15px;line-height:1.25}
 .row small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .tag{font-size:13px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.tag.up{background:rgba(147,221,124,.16);color:var(--ok)}.tag.dn{background:rgba(255,106,61,.16);color:#ff9a7a}.tag.eq{color:var(--mut)}
-.cnt{display:inline-block;margin-left:6px;background:var(--lem);color:#2a2100;border-radius:999px;font-size:12px;font-weight:700;padding:0 7px;vertical-align:2px}
+.row .tag{font-size:13px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag.up{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.tag.dn{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}.tag.eq{color:var(--mut)}
+.cnt{display:inline-block;margin-left:6px;background:var(--acc);color:var(--accInk);border-radius:999px;font-size:12px;font-weight:700;padding:0 7px;vertical-align:2px}
 .legend{font-size:13px;color:var(--mut);margin:10px 2px 0;line-height:1.4}
 
 .center{display:flex;flex-direction:column;align-items:center}
-.center h1{font:italic 600 clamp(30px,3vw,44px)/1.05 "Playfair Display",serif;margin:6px 0 4px;text-align:center;text-wrap:balance}
-.center .sub{color:var(--mut);margin:0 0 4px;text-align:center;max-width:60ch;font-size:15px}
+.center h1{font:600 clamp(32px,3.2vw,48px)/1.05 var(--serif);margin:6px 0 4px;text-align:center;text-wrap:balance}
+.center .sub{color:var(--mut);margin:0 0 4px;text-align:center;max-width:60ch;font-size:16px}
 .stage{position:relative;width:100%;margin-top:4px}
-.word{position:absolute;left:39%;top:50%;transform:translate(-50%,-50%);font:italic 400 clamp(70px,12vw,230px)/1 "Playfair Display",serif;white-space:nowrap;color:var(--veg);opacity:.12;pointer-events:none;letter-spacing:-.02em;z-index:0}
+.word{position:absolute;left:39%;top:50%;transform:translate(-50%,-50%);font:italic 500 clamp(70px,12vw,230px)/1 var(--serif);white-space:nowrap;color:var(--acc);opacity:.1;pointer-events:none;letter-spacing:-.02em;z-index:0}
 .stage svg{position:relative;z-index:1;display:block;width:100%;height:auto;max-height:calc(100svh - 190px);margin:0 auto;-webkit-tap-highlight-color:transparent}
+.stage .lab{fill:var(--mut);font-family:var(--sans)}
 .por{cursor:pointer;transition:filter .2s}
 .por:hover{filter:url(#fPc) brightness(1.08) drop-shadow(0 0 6px rgba(255,211,92,.9))}
 .pc{transform-box:fill-box;transform-origin:center}
+#food{transition:filter .8s}
 .meterArc{transition:stroke-dasharray .8s var(--ease),stroke .4s}
 .tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 .tip{position:fixed;z-index:50;pointer-events:none;background:#fbf8ee;color:#1d2a20;border-radius:12px;padding:8px 12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s;max-width:240px}
@@ -76,79 +84,119 @@ nav a{color:var(--mut);text-decoration:none;font-size:15px}nav a:hover{color:var
 .score{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;align-items:center}
 .ring{position:relative;width:128px;height:128px}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring .n{position:absolute;inset:0;display:grid;place-items:center;font:600 50px/1 "Playfair Display",serif;font-variant-numeric:lining-nums tabular-nums}
-.ring .n>div{display:flex;flex-direction:column;align-items:center}.ring .n small{display:block;font:500 12px Onest,sans-serif;color:var(--mut);margin-top:4px}
-.verdict{font:italic 600 24px/1.15 "Playfair Display",serif;margin:0 0 4px}
-.score p{margin:0;color:var(--mut);font-size:14px;line-height:1.45}
+.ring .n{position:absolute;inset:0;display:grid;place-items:center;font:600 54px/1 var(--serif);font-variant-numeric:lining-nums tabular-nums}
+.ring .n>div{display:flex;flex-direction:column;align-items:center}.ring .n small{display:block;font:500 12px var(--sans);color:var(--mut);margin-top:2px}
+.verdict{font:600 25px/1.1 var(--serif);margin:0 0 4px}
+.score p{margin:0;color:var(--mut);font-size:15px;line-height:1.4}
 .notes{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
-.notes li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;font-size:14px;line-height:1.4}
-.notes li::before{content:"";width:14px;height:14px;border-radius:50%;margin-top:3px;background:var(--ok)}
-.notes li.m::before{background:var(--tom)}.notes li.i::before{background:var(--lem)}
+.notes li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;font-size:15px;line-height:1.4}
+.notes li::before{content:"";width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--ok)}
+.notes li.m::before{background:var(--bad)}.notes li.i::before{background:var(--warn)}
 .parts{display:grid;gap:8px;margin-top:12px}
-.part{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:13px;color:var(--mut)}
+.part{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px;color:var(--mut)}
 .part span:nth-child(2){font-variant-numeric:tabular-nums;color:var(--ink)}
-.bar{grid-column:1/-1;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
-.bar i{display:block;height:100%;border-radius:9px;background:var(--ok);width:0;transition:width .8s var(--ease)}
+.bar{grid-column:1/-1;height:6px;border-radius:9px;background:var(--soft2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--ok);width:0;transition:width .8s var(--ease),background .4s}
 .kcal{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.kcal b{font:600 46px/1 "Playfair Display",serif;font-variant-numeric:lining-nums tabular-nums}
-.kcal span{color:var(--mut);font-size:14px}
+.kcal b{font:600 50px/1 var(--serif);font-variant-numeric:lining-nums tabular-nums}
+.kcal span{color:var(--mut);font-size:15px}
 .macros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
-.mac{background:rgba(255,255,255,.05);border-radius:14px;padding:8px 10px}
+.mac{background:var(--soft);border-radius:12px;padding:8px 10px}
 .mac b{display:block;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.mac span{font-size:12px;color:var(--mut)}
-.energy{display:flex;height:10px;border-radius:9px;overflow:hidden;margin-top:12px;background:rgba(255,255,255,.08)}
+.mac span{font-size:13px;color:var(--mut)}
+.energy{display:flex;height:10px;border-radius:9px;overflow:hidden;margin-top:12px;background:var(--soft2)}
 .energy i{display:block;height:100%;transition:width .8s var(--ease)}
-.shares{display:grid;gap:6px;margin-top:4px;font-size:14px}
+.fill{margin-top:14px;font-size:14px;color:var(--mut)}
+.fill .bar{height:8px;margin-top:5px}
+.shares{display:grid;gap:6px;margin-top:4px;font-size:15px}
 .sh{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center}
 .sh i{width:12px;height:12px;border-radius:4px}
 .sh span:last-child{font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
 .comp{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto}
-.comp li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.comp li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}
 .comp svg{width:30px;height:30px}
-.comp small{color:var(--mut);font-size:12px;display:block}
+.comp small{color:var(--mut);font-size:13px;display:block}
 .qty{display:flex;align-items:center;gap:2px}
-.qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:none;line-height:1}
-.qty button:hover{background:rgba(255,255,255,.1)}
+.qty button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:none;line-height:1}
+.qty button:hover{background:var(--soft2)}
 .qty b{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
-.empty{color:var(--mut);font-size:14px;margin:0}
+.empty{color:var(--mut);font-size:15px;margin:0}
 
-.band{padding:clamp(36px,5vw,72px) max(5vw,16px);border-top:1px solid var(--line)}
+.band{padding:clamp(40px,5vw,80px) max(5vw,16px);border-top:1px solid var(--line)}
 .band.alt{background:var(--bg3)}
 .wrap{max-width:1180px;margin:0 auto}
-.band h2{font:italic 600 clamp(32px,4vw,48px)/1.05 "Playfair Display",serif;margin:0 0 10px;text-wrap:balance}
-.lead{color:var(--mut);max-width:66ch;margin:0 0 28px;font-size:17px}
+.band h2{font:600 clamp(34px,4vw,50px)/1.05 var(--serif);margin:0 0 10px;text-wrap:balance}
+.lead{color:var(--mut);max-width:66ch;margin:0 0 28px;font-size:18px}
 .rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px}
 .rule{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start}
 .rule svg{width:64px;height:64px}
-.rule h3{margin:4px 0 4px;font-size:18px}
-.rule p{margin:0;color:var(--mut);font-size:15px}
-.method{width:100%;border-collapse:collapse;font-size:15px}
+.rule h3{margin:4px 0 4px;font:600 22px/1.15 var(--serif)}
+.rule p{margin:0;color:var(--mut);font-size:16px}
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:40px}
+.why article{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.why h3{margin:0 0 6px;font:600 23px/1.15 var(--serif)}
+.why p{margin:0;color:var(--mut);font-size:16px}
+.why .big{font:600 44px/1 var(--serif);color:var(--acc);display:block;margin-bottom:8px}
+.ath{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.card header{display:flex;gap:14px;align-items:center}
+.card .av{width:64px;height:64px;flex:none}
+.card h3{margin:0;font:600 25px/1.1 var(--serif)}
+.card .sp{color:var(--mut);font-size:15px}
+.card p{margin:0;font-size:16px}
+.card .plate{display:flex;gap:6px;flex-wrap:wrap}
+.card .plate span{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--mut)}
+.card .plate span.y{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.card a{font-size:14px;margin-top:auto}
+.note{color:var(--mut);font-size:15px;margin:18px 0 0;max-width:80ch}
+.trk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;align-items:start}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font:600 40px/1 var(--serif);font-variant-numeric:lining-nums tabular-nums}
+.stat span{font-size:14px;color:var(--mut)}
+.today{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:10px}
+.today p{margin:0;font-size:16px}
+.cal{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.cal .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cal .hd b{font:600 22px var(--serif)}
+.cal .hd div{display:flex;gap:6px}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.grid7 .dw{font-size:13px;color:var(--mut);text-align:center}
+.day{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:none;font-size:15px;font-variant-numeric:tabular-nums;display:grid;place-items:center;position:relative;min-height:38px;padding:0}
+.day:hover{background:var(--soft)}
+.day.on{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:700}
+.day.tod{outline:2px solid var(--ink);outline-offset:1px}
+.day.out{opacity:.3}.day:disabled{opacity:.25;cursor:default}
+.day small{position:absolute;bottom:2px;font-size:10px;font-weight:600;opacity:.85}
+.method{width:100%;border-collapse:collapse;font-size:16px}
 .method th,.method td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-.method th{color:var(--mut);font-weight:500;font-size:14px}
-.method td:nth-child(2){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.method th{color:var(--mut);font-weight:600;font-size:14px}
+.method td:nth-child(2){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
 .method th:nth-child(2){text-align:right}
-.src{columns:2;column-gap:48px;color:var(--mut);font-size:15px}
+.src{columns:2;column-gap:48px;color:var(--mut);font-size:16px}
 .src p{margin:0 0 12px;break-inside:avoid}
-footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--line)}
+footer{padding:28px max(5vw,16px);color:var(--mut);font-size:15px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--line)}
 
 @media (max-width:1240px){
  .app{grid-template-columns:300px minmax(0,1fr)}
  .side{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+ nav{display:none}
 }
 @media (max-width:900px){
  .app{grid-template-columns:minmax(0,1fr)}
  .center{order:-1}
- .cat{position:static;max-height:none}.list{max-height:440px}
+ .cat{height:auto;min-height:0}.list{max-height:440px}
  .side{grid-template-columns:minmax(0,1fr)}
- .rules{grid-template-columns:repeat(2,minmax(0,1fr))}
- nav{display:none}
+ .rules,.ath{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .trk{grid-template-columns:minmax(0,1fr)}
  .stage svg{max-height:none}
 }
 @media (max-width:600px){
- header.top{gap:10px}.logo span{display:none}
- .rules{grid-template-columns:minmax(0,1fr)}.src{columns:1}
- .score{grid-template-columns:100px minmax(0,1fr)}.ring{width:100px;height:100px}.ring .n{font-size:40px}
+ header.top{gap:10px}.logo span,.streakChip{display:none}.schemes{margin-left:auto}
+ .rules,.ath,.why{grid-template-columns:minmax(0,1fr)}.src{columns:1}
+ .score{grid-template-columns:100px minmax(0,1fr)}.ring{width:100px;height:100px}.ring .n{font-size:42px}
  .macros{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat b{font-size:32px}
  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut);font-weight:400}
 }
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;scroll-behavior:auto!important}}
@@ -156,8 +204,14 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;display:flex;g
 </head>
 <body>
 <header class="top">
- <a class="logo" href="#app"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#fbfbf6"/><circle cx="15" cy="15" r="10" fill="#eef0e8"/><path d="M15 5a10 10 0 0 0 0 20z" fill="#8fd178"/><path d="M15 5a10 10 0 0 1 10 10H15z" fill="#f0b54a"/><path d="M25 15a10 10 0 0 1-10 10V15z" fill="#ff8f6b"/></svg><i>Тарелка</i><span>гарвардский конструктор</span></a>
- <nav><a href="#app">Конструктор</a><a href="#rules">Правила</a><a href="#method">Как считаем</a><a href="#sources">Источники</a></nav>
+ <a class="logo" href="#app"><svg width="32" height="32" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#fbfbf6" stroke="var(--line)"/><circle cx="15" cy="15" r="10" fill="#eef0e8"/><path d="M15 5a10 10 0 0 0 0 20z" fill="#8fd178"/><path d="M15 5a10 10 0 0 1 10 10H15z" fill="#f0b54a"/><path d="M25 15a10 10 0 0 1-10 10V15z" fill="#ff8f6b"/></svg><i>Healthy Plate</i><span>конструктор гарвардской тарелки</span></a>
+ <nav><a href="#app">Конструктор</a><a href="#tracker">Трекер</a><a href="#rules">Принципы</a><a href="#athletes">Спортсмены</a><a href="#method">Как считаем</a></nav>
+ <a class="streakChip" href="#tracker" id="chip">Серия: <b>0 дней</b></a>
+ <div class="schemes" role="group" aria-label="Цветовая схема">
+  <button class="sw" data-s="crimson" style="--a:#f5efe3;--b:#a51c30" title="Гарвард: слоновая кость и малиновый" aria-label="Схема Гарвард"></button>
+  <button class="sw" data-s="basil" style="--a:#163327;--b:#ff6a3d" title="Базилик: тёмно-зелёный и томатный" aria-label="Схема Базилик"></button>
+  <button class="sw" data-s="slate" style="--a:#1b1e22;--b:#c9b27c" title="Графит: тёмный, малиновый и латунь" aria-label="Схема Графит"></button>
+ </div>
 </header>
 
 <main class="app" id="app">
@@ -181,11 +235,22 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;display:flex;g
      <linearGradient id="gSlope" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4d9cd"/><stop offset=".55" stop-color="#f3f4ee"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
      <radialGradient id="gLiq" cx=".4" cy=".38" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
      <filter id="fSh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter>
-     <filter id="fPc" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#243320" flood-opacity=".3"/></filter>
+     <filter id="fPc" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="b"/>
+      <feOffset in="b" dx="-2.5" dy="-3.5" result="o1"/><feComposite in="SourceAlpha" in2="o1" operator="out" result="e1"/>
+      <feFlood flood-color="#3b200c" flood-opacity=".34"/><feComposite in2="e1" operator="in" result="shade"/>
+      <feOffset in="b" dx="2.5" dy="3" result="o2"/><feComposite in="SourceAlpha" in2="o2" operator="out" result="e2"/>
+      <feFlood flood-color="#fff" flood-opacity=".42"/><feComposite in2="e2" operator="in" result="hi"/>
+      <feDropShadow in="SourceGraphic" dx="2" dy="5" stdDeviation="3.4" flood-color="#2a1a0c" flood-opacity=".32" result="ds"/>
+      <feMerge><feMergeNode in="ds"/><feMergeNode in="shade"/><feMergeNode in="hi"/></feMerge>
+     </filter>
+     <filter id="fGrease"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="18"/><feGaussianBlur stdDeviation="1.2"/></filter>
+     <clipPath id="cPlate"><circle cx="500" cy="500" r="400"/></clipPath>
      <filter id="fSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
-     <clipPath id="cWell"><circle cx="500" cy="500" r="332"/></clipPath>
+     <clipPath id="cWell"><circle id="cwc" cx="500" cy="500" r="332"/></clipPath>
      <clipPath id="cRam"><circle cx="1092" cy="290" r="86"/></clipPath>
     </defs>
+    <g id="mat"><rect x="14" y="40" width="1252" height="920" rx="70" style="fill:var(--mat);transition:fill .4s"/><rect x="34" y="60" width="1212" height="880" rx="54" fill="none" style="stroke:var(--matLine)" stroke-width="2" stroke-dasharray="10 9" opacity=".45"/></g>
     <g id="shadows">
      <ellipse cx="520" cy="530" rx="410" ry="404" fill="#04110b" opacity=".6" filter="url(#fSh)"/>
      <circle cx="1104" cy="306" r="108" fill="#04110b" opacity=".55" filter="url(#fSh)"/>
@@ -201,10 +266,12 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;display:flex;g
      <circle cx="500" cy="500" r="305" fill="none" stroke="#e1e5da" stroke-width="2"/>
      <path id="glaze" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".95" filter="url(#fSoft)"/>
      <g id="divs" stroke="#c4ccbd" stroke-width="3" stroke-dasharray="1 11" stroke-linecap="round"><line x1="500" y1="198" x2="500" y2="802"/><line x1="500" y1="500" x2="802" y2="500"/></g>
-     <g id="labels" font-family="Onest,sans-serif" font-size="21" font-weight="600" fill="#8e9a8c" letter-spacing=".5"></g>
+     <g id="labels" font-family="'Source Sans 3',sans-serif" font-size="21" font-weight="600" fill="#8e9a8c" letter-spacing=".5"></g>
     </g>
+    <g id="mess" clip-path="url(#cPlate)" pointer-events="none"></g>
     <g id="food" clip-path="url(#cWell)"></g>
-    <g id="hint" font-family="Onest,sans-serif" text-anchor="middle" pointer-events="none">
+    <g id="over" pointer-events="none" opacity="0" style="transition:opacity .5s"><rect x="360" y="842" width="280" height="46" rx="23" fill="#c4312b"/><text id="overT" x="500" y="873" text-anchor="middle" font-family="'Source Sans 3',sans-serif" font-size="22" font-weight="700" fill="#fff">Тарелка переполнена</text></g>
+    <g id="hint" font-family="'Source Sans 3',sans-serif" text-anchor="middle" pointer-events="none">
      <text x="500" y="492" font-size="30" font-weight="600" fill="#9aa595">Тарелка пока пустая</text>
      <text x="500" y="530" font-size="21" fill="#aab3a6">выбери продукт в списке слева</text>
     </g>
@@ -213,7 +280,7 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;display:flex;g
      <circle cx="1092" cy="290" r="97" fill="none" stroke="#2f6a4a" stroke-width="2.6" stroke-dasharray="0 10.2" stroke-linecap="round" opacity=".42"/>
      <circle cx="1092" cy="290" r="86" fill="#eff1ea"/>
      <circle cx="1092" cy="290" r="86" fill="none" stroke="#d9ded2" stroke-width="3"/>
-     <text x="1092" y="430" text-anchor="middle" font-family="Onest,sans-serif" font-size="22" fill="#b9c7bb">масла и соусы</text>
+     <text x="1092" y="430" text-anchor="middle" font-family="'Source Sans 3',sans-serif" font-size="22" class="lab">масла и соусы</text>
     </g>
     <g id="fats" clip-path="url(#cRam)"></g>
     <g id="glass">
@@ -223,7 +290,7 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;display:flex;g
      <g id="bub"></g>
      <circle cx="1092" cy="720" r="82" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2"/>
      <path d="M1030 676 A76 76 0 0 1 1060 650" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".55"/>
-     <text id="glassT" x="1092" y="850" text-anchor="middle" font-family="Onest,sans-serif" font-size="22" fill="#b9c7bb">напиток</text>
+     <text id="glassT" x="1092" y="850" text-anchor="middle" font-family="'Source Sans 3',sans-serif" font-size="22" class="lab">напиток</text>
     </g>
     <g id="fx" pointer-events="none"></g>
    </svg>
@@ -239,7 +306,7 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;display:flex;g
  <aside class="side" aria-label="Итог">
   <section class="panel">
    <div class="score">
-    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="10"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="#93dd7c" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" style="transition:stroke-dasharray .9s var(--ease),stroke .4s"/></svg><div class="n"><div><span id="sc">—</span><small>из 100</small></div></div></div>
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" style="stroke:var(--soft2)" stroke-width="10"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="#93dd7c" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" style="transition:stroke-dasharray .9s var(--ease),stroke .4s"/></svg><div class="n"><div><span id="sc">—</span><small>из 100</small></div></div></div>
     <div><p class="verdict" id="verdict">Пока пусто</p><p id="vsub">Добавь продукты, и балл посчитается сам.</p></div>
    </div>
    <ul class="notes" id="notes"></ul>
@@ -256,6 +323,7 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;display:flex;g
    </div>
    <div class="energy" aria-label="Доли энергии"><i id="ep" style="background:#ff8f6b;width:0"></i><i id="ef" style="background:#ffd35c;width:0"></i><i id="ec" style="background:#8fd178;width:0"></i></div>
    <p class="legend" id="elab">Доли калорий из белков, жиров и углеводов.</p>
+   <div class="fill"><span id="fillT">Наполненность тарелки: 0 г из ~700 г</span><div class="bar"><i id="fillB"></i></div></div>
   </section>
   <section class="panel">
    <h2>Состав тарелки</h2>
@@ -265,15 +333,45 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;display:flex;g
  </aside>
 </main>
 
-<section class="band alt" id="rules">
- <div class="wrap">
-  <h2>Правила гарвардской тарелки</h2>
-  <p class="lead">Модель придумали специалисты по питанию из Гарвардской школы общественного здравоохранения. Она говорит не про граммы, а про пропорции и качество: что лежит на тарелке и чем это запивать.</p>
-  <div class="rules" id="ruleGrid"></div>
+<section class="band" id="tracker">
+ <div class="wrap trk">
+  <div>
+   <h2>Сколько дней ты держишься</h2>
+   <p class="lead" style="margin-bottom:14px">Отмечай дни, когда хотя бы один приём пищи был по правилам тарелки. Серия растёт, пока не пропустишь день.</p>
+   <div class="stats"><div class="stat"><b id="sCur">0</b><span>дней подряд</span></div><div class="stat"><b id="sBest">0</b><span>лучшая серия</span></div><div class="stat"><b id="sMon">0</b><span>дней за 30 дней</span></div></div>
+   <div class="today"><p id="todayT">Собери тарелку на 70+ баллов, и её можно будет засчитать за сегодня.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn main" id="markScore">Засчитать сегодня</button><button class="btn" id="markManual">Отметить вручную</button></div></div>
+   <p class="legend">Отметки хранятся только в этом браузере. Нажми на день в календаре, чтобы поставить или снять отметку.</p>
+  </div>
+  <div class="cal"><div class="hd"><b id="calT"></b><div><button class="btn" id="calP" aria-label="Предыдущий месяц">‹</button><button class="btn" id="calN" aria-label="Следующий месяц">›</button></div></div><div class="grid7" id="cal"></div></div>
  </div>
 </section>
 
-<section class="band" id="method">
+<section class="band alt" id="rules">
+ <div class="wrap">
+  <h2>Принципы гарвардской тарелки</h2>
+  <p class="lead">Модель придумали специалисты по питанию Гарвардской школы общественного здравоохранения имени Чана вместе с Harvard Health Publications. Она говорит не про граммы, а про пропорции и качество: что лежит на тарелке и чем это запивать.</p>
+  <div class="rules" id="ruleGrid"></div>
+  <h2 style="margin-top:56px;font-size:clamp(28px,3vw,38px)">Зачем ей следовать</h2>
+  <div class="why">
+   <article><span class="big">½</span><h3>Овощи и фрукты защищают сердце</h3><p>Рацион, богатый овощами и фруктами, связан с меньшим риском болезней сердца и инсульта, а клетчатка из них дольше держит сытость.</p></article>
+   <article><span class="big">¼</span><h3>Цельные злаки дают ровную энергию</h3><p>Белый рис и белый хлеб быстро поднимают сахар в крови. Цельные злаки усваиваются медленнее, поэтому после обеда не тянет спать и снова есть.</p></article>
+   <article><span class="big">¼</span><h3>Качество белка важнее количества</h3><p>Красное и особенно переработанное мясо (колбаса, бекон) связано с риском болезней сердца, диабета 2 типа и рака кишечника. Рыба, птица и бобовые дают белок без этого риска.</p></article>
+   <article><span class="big">0 г</span><h3>Сахар в напитках — главный скрытый враг</h3><p>Сладкие напитки связаны с набором веса и диабетом 2 типа. Простая замена газировки на воду часто даёт больше, чем подсчёт калорий.</p></article>
+  </div>
+  <p class="note">По материалам The Nutrition Source, Harvard T.H. Chan School of Public Health. Это общие выводы исследований, а не медицинская рекомендация.</p>
+ </div>
+</section>
+
+<section class="band" id="athletes">
+ <div class="wrap">
+  <h2>Кто ест похоже</h2>
+  <p class="lead">Спортсмены, которые много лет держат форму на высоком уровне. Никто из них не говорил, что следует именно гарвардской тарелке, но по их интервью рацион очень близок к её принципам.</p>
+  <div class="ath" id="athGrid"></div>
+  <p class="note">Описания рационов взяты из открытых интервью и статей, ссылки под каждой карточкой. Рацион профессионального спортсмена подобран под огромные нагрузки, копировать его один в один не нужно.</p>
+ </div>
+</section>
+
+<section class="band alt" id="method">
  <div class="wrap">
   <h2>Как считается балл</h2>
   <p class="lead">Балл от 1 до 100 складывается из четырёх частей. Доли тарелки считаются по весу продуктов на ней; масла и напиток в доли не входят, но влияют на балл.</p>
@@ -284,19 +382,20 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;display:flex;g
     <tr><td>Качество</td><td>до 30</td><td>Доля цельных злаков (8), качество белка: рыба, птица, бобовые, яйца, орехи лучше красного мяса и колбас (10), овощей не меньше, чем фруктов (4), разнообразие овощей и фруктов (8).</td></tr>
     <tr><td>Масла и напиток</td><td>до 10</td><td>Растительное масло, орехи или авокадо (5), вода, чай или кофе без сахара (5). Сливочное масло и майонез снимают по 2 балла.</td></tr>
     <tr><td>Энергия и сытость</td><td>до 15</td><td>Калорийность приёма пищи 400–800 ккал (7), белок от 25 г (4), клетчатка от 10 г (4).</td></tr>
-    <tr><td>Штрафы</td><td>до −23</td><td>Сладкая газировка −5, картофель фри −4, колбасные изделия и бекон −4, больше 1000 ккал за раз — до −10.</td></tr>
+    <tr><td>Штрафы</td><td>до −58</td><td>Сладкая газировка −5, картофель фри −4, колбасные изделия и бекон −4, больше 900 ккал за раз — до −20, больше 800 г еды на тарелке — до −25.</td></tr>
    </tbody>
   </table>
  </div>
 </section>
 
-<section class="band alt" id="sources">
+<section class="band" id="sources">
  <div class="wrap">
   <h2>Источники и допущения</h2>
   <div class="src">
    <p><b style="color:var(--ink)">Правила тарелки:</b> Healthy Eating Plate, Harvard T.H. Chan School of Public Health — <a href="https://nutritionsource.hsph.harvard.edu/healthy-eating-plate/">nutritionsource.hsph.harvard.edu</a>.</p>
    <p><b style="color:var(--ink)">КБЖУ:</b> большинство продуктов по базе USDA FoodData Central (SR Legacy), значения на 100 г пересчитаны на порцию и округлены — <a href="https://fdc.nal.usda.gov/">fdc.nal.usda.gov</a>. Творог 5%, сметана 20%, кефир 1%, молоко 2,5%, говядина отварная и молочные сосиски — по справочнику «Химический состав российских пищевых продуктов» (под ред. И. М. Скурихина, 2002).</p>
-   <p><b style="color:var(--ink)">Допущения автора:</b> формула балла придумана для этого сайта по мотивам правил, это не официальная шкала Гарварда. Доли тарелки считаются по весу, хотя в оригинале речь о площади. Порог клетчатки 10 г на приём пищи взят как треть от 25–30 г в день. Картофель считается крахмалистым гарниром, а не овощем, как и в оригинале. Крупы и макароны указаны в готовом (отварном) виде, кукуруза отнесена к овощам, авокадо к овощам с пометкой «полезный жир».</p>
+   <p><b style="color:var(--ink)">Спортсмены:</b> рационы по открытым источникам: Medical News Today (Том Брэди), Sports Illustrated (Криштиану Роналду), Olympics.com (Новак Джокович).</p>
+   <p><b style="color:var(--ink)">Допущения автора:</b> «комфортная» загрузка тарелки принята за 700 г еды, после 750 г и 950 ккал тарелка начинает переполняться. формула балла придумана для этого сайта по мотивам правил, это не официальная шкала Гарварда. Доли тарелки считаются по весу, хотя в оригинале речь о площади. Порог клетчатки 10 г на приём пищи взят как треть от 25–30 г в день. Картофель считается крахмалистым гарниром, а не овощем, как и в оригинале. Крупы и макароны указаны в готовом (отварном) виде, кукуруза отнесена к овощам, авокадо к овощам с пометкой «полезный жир».</p>
    <p><b style="color:var(--ink)">Важно:</b> это учебный проект, а не медицинская рекомендация. Если у вас есть диета по назначению врача, ориентируйтесь на неё.</p>
   </div>
  </div>
@@ -325,7 +424,7 @@ function HL(r,op=.55,w=3){const a=r*.78,[x1,y1]=[a*Math.cos(rad(200)),a*Math.sin
 function blob(r,Rr,k=14,j=.1){const pts=[];for(let i=0;i<k;i++){const a=i/k*Math.PI*2,rr=Rr*(1-j+R(r,0,j*1.6));pts.push([Math.cos(a)*rr,Math.sin(a)*rr])}let d='';for(let i=0;i<k;i++){const p=pts[i],q=pts[(i+1)%k],m=[(p[0]+q[0])/2,(p[1]+q[1])/2];d+=(i?'':`M${((pts[k-1][0]+p[0])/2).toFixed(1)} ${((pts[k-1][1]+p[1])/2).toFixed(1)}`)+`Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)}`}return d+'Z'}
 const LEAF='M0 -34C20 -24 22 14 0 34C-22 14 -20 -24 0 -34Z';
 function ring(n,rr,fn){let s='';for(let i=0;i<n;i++){const a=i/n*360;s+=fn(Math.cos(rad(a))*rr,Math.sin(rad(a))*rr,a)}return s}
-function heap(r,o){const Rr=o.R;let s=`<path d="${blob(r,Rr,16,.12)}" fill="${o.base}"/>`;const n=o.n||Math.round(Rr*Rr/22);
+function heap(r,o){const Rr=o.R;let s=`<path d="${blob(r,Rr,16,.12)}" fill="${o.base}"/>`;const n=Math.round((o.n||Rr*Rr/22)*1.35);
  for(let i=0;i<n;i++){const d=Math.sqrt(r())*Rr*.9,a=R(r,0,Math.PI*2),x=(Math.cos(a)*d).toFixed(1),y=(Math.sin(a)*d).toFixed(1),c=pick(r,o.cols);
   if(o.k==='c')s+=`<circle cx="${x}" cy="${y}" r="${(o.gx*R(r,.85,1.15)).toFixed(1)}" fill="${c}"${o.st?` stroke="${o.st}" stroke-width="1"`:''}/>`;
   else if(o.k==='sq')s+=`<rect x="${x}" y="${y}" width="${o.gx}" height="${o.gy}" rx="2.5" transform="rotate(${R(r,0,90)|0} ${x} ${y})" fill="${c}"${o.st?` stroke="${o.st}" stroke-width="1"`:''}/>`;
@@ -348,8 +447,8 @@ const SH={
  strawberry:r=>{let s=`<path d="M0 20C-22 6 -19 -15 -9 -16C-4 -16.5 0 -13 0 -13C0 -13 4 -16.5 9 -16C19 -15 22 6 0 20Z" fill="#d6243a"/>`;for(let i=0;i<9;i++)s+=`<ellipse cx="${R(r,-11,11).toFixed(1)}" cy="${R(r,-9,10).toFixed(1)}" rx="1.3" ry="2" fill="#ffd86b"/>`;return s+`<path d="M0 -13l-9 -4l6 -1l-4 -6l7 4l0 -6l2 6l6 -4l-3 6l7 1z" fill="#3f8a32"/>`+HL(16)},
  blueberry:r=>`<circle r="9.5" fill="#33407e"/><circle r="9.5" fill="#6a78b8" opacity=".35"/><path d="M0 -3l1.2 2.3l2.6 .3l-1.9 1.8l.5 2.6l-2.4 -1.3l-2.4 1.3l.5 -2.6l-1.9 -1.8l2.6 -.3z" fill="#1c2450"/><circle cx="-3.5" cy="-4" r="2" fill="#fff" opacity=".45"/>`,
  grape:r=>`<ellipse rx="11" ry="13.5" fill="#97c049"/><ellipse rx="8" ry="10.5" fill="#b4d66b" opacity=".6"/><ellipse cx="-4" cy="-6" rx="2.6" ry="4" fill="#fff" opacity=".55"/>`,
- broccoli:r=>{let s=`<path d="M-6 30L-4 2L4 2L6 30Z" fill="#9cc56a"/><path d="M-2 28L-1 6" stroke="#c4e09a" stroke-width="2"/>`;[[0,-8,15],[-13,-1,11],[13,-1,11],[-8,-18,10],[8,-18,10],[0,4,10]].forEach(([x,y,q])=>s+=`<circle cx="${x}" cy="${y}" r="${q}" fill="#2c7332"/>`);for(let i=0;i<24;i++)s+=`<circle cx="${R(r,-20,20).toFixed(1)}" cy="${R(r,-26,10).toFixed(1)}" r="${R(r,1.6,2.8).toFixed(1)}" fill="${pick(r,['#47963f','#1f5e27','#5aa84a'])}"/>`;return s},
- cauli:r=>{let s=`<path d="M-6 30L-4 2L4 2L6 30Z" fill="#cfe0a8"/>`;[[0,-8,15],[-13,-1,11],[13,-1,11],[-8,-18,10],[8,-18,10],[0,4,10]].forEach(([x,y,q])=>s+=`<circle cx="${x}" cy="${y}" r="${q}" fill="#f1eacc"/>`);for(let i=0;i<22;i++)s+=`<circle cx="${R(r,-20,20).toFixed(1)}" cy="${R(r,-26,10).toFixed(1)}" r="${R(r,1.8,3).toFixed(1)}" fill="${pick(r,['#e2d6ad','#fbf6e2'])}"/>`;return s},
+ broccoli:r=>{let s=`<path d="M-6 30L-4 2L4 2L6 30Z" fill="#9cc56a"/><path d="M-2 28L-1 6" stroke="#c4e09a" stroke-width="2"/>`;[[0,-8,15],[-13,-1,11],[13,-1,11],[-8,-18,10],[8,-18,10],[0,4,10]].forEach(([x,y,q])=>s+=`<circle cx="${x}" cy="${y}" r="${q}" fill="#2c7332"/>`);for(let i=0;i<46;i++)s+=`<circle cx="${R(r,-20,20).toFixed(1)}" cy="${R(r,-26,10).toFixed(1)}" r="${R(r,1.3,2.6).toFixed(1)}" fill="${pick(r,['#47963f','#1f5e27','#5aa84a','#6cbf55'])}"/>`;return s+`<path d="M-14 -22Q-4 -30 8 -25" fill="none" stroke="#8fd36f" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>`},
+ cauli:r=>{let s=`<path d="M-6 30L-4 2L4 2L6 30Z" fill="#cfe0a8"/>`;[[0,-8,15],[-13,-1,11],[13,-1,11],[-8,-18,10],[8,-18,10],[0,4,10]].forEach(([x,y,q])=>s+=`<circle cx="${x}" cy="${y}" r="${q}" fill="#f1eacc"/>`);for(let i=0;i<40;i++)s+=`<circle cx="${R(r,-20,20).toFixed(1)}" cy="${R(r,-26,10).toFixed(1)}" r="${R(r,1.8,3).toFixed(1)}" fill="${pick(r,['#e2d6ad','#fbf6e2'])}"/>`;return s},
  spinach:r=>`<path d="${LEAF}" fill="#2b6a30"/><path d="${LEAF}" fill="#3f8a3c" transform="scale(.7)"/><path d="M0 -30V34M0 -10L10 -20M0 2L12 -8M0 14L11 6M0 -10L-10 -20M0 2L-12 -8M0 14L-11 6" stroke="#6fae5c" stroke-width="1.6" fill="none"/><path d="M0 34V44" stroke="#5c9a46" stroke-width="3" stroke-linecap="round"/>`,
  lettuce:r=>`<path d="M0 -36C14 -34 18 -24 24 -18C20 -12 28 -4 24 4C28 12 18 18 18 24C10 30 6 36 0 38C-6 36 -10 30 -18 24C-18 18 -28 12 -24 4C-28 -4 -20 -12 -24 -18C-18 -24 -14 -34 0 -36Z" fill="#86c452"/><path d="${LEAF}" fill="#b9de7f" transform="scale(.62)"/><path d="M0 -28V36M0 -6L12 -16M0 10L14 0M0 -6L-12 -16M0 10L-14 0" stroke="#e5f3c4" stroke-width="2" fill="none"/>`,
  herbs:r=>{let s='';for(let i=0;i<3;i++)s+=`<path d="${LEAF}" fill="${pick(r,['#3a8a3a','#2f7a33','#4c9b44'])}" transform="rotate(${i*120+R(r,-20,20)}) translate(0 -14) scale(.38)"/>`;return s},
@@ -399,7 +498,8 @@ const SH={
 };
 const NOM={rice:78,buckwheat:76,quinoa:74,bulgur:74,barley:76,oats:82,pasta:70,wwpasta:70,tuna:52,lentils:66,chickpeas:60,beans:60,cottage:58,corn:44,potato:40,fries:46,salmon:44,cod:42,avocado:39,oil:46,olive:46,sunoil:46,mayo:30,sourcream:30,lettuce:38,spinach:40,bread:36,wwbread:36,blueberry:10,grape:13,beet:9,tofu:11,walnut:13,almond:12,pumpkin:9,shrimp:22,herbs:20};
 const nom=s=>NOM[s]||32;
-const SC=1.55;
+const ZM={chicken:2.3,turkey:2.2,beef:2,salmon:1.9,cod:1.9,egg:1.5,sausage:1.8,bacon:1.7,tomato:1.5,cucumber:1.4,zucchini:1.4,orange:1.6,apple:1.6,kiwi:1.4,banana:1.3,carrot:1.3,strawberry:1.4,broccoli:1.55,cauli:1.55,spinach:1.4,lettuce:1.6,pepper:1.6,mushroom:1.4,greenbean:1.6,avocado:1.6,bread:1.8,wwbread:1.8,tofu:1.6,walnut:1.2,almond:1.1,pumpkin:1,blueberry:1.3,grape:1.3,beet:1.5,shrimp:1.5,herbs:1.3,cabbage:1.5,potato:1.6,fries:1.6,corn:1.5,tuna:1.45,cottage:1.45,lentils:1.45,chickpeas:1.5,beans:1.5};
+const Z=sh=>ZM[sh]||1.45;
 
 /* ---------- данные: КБЖУ на 100 г [ккал, белки, жиры, углеводы, клетчатка] ---------- */
 const CATS=[['veg','Овощи'],['fruit','Фрукты'],['grain','Злаки и гарниры'],['protein','Белок'],['fat','Масла и соусы'],['drink','Напитки']];
@@ -505,7 +605,7 @@ function evaluate(cnt,drink){
  const qual=8*wf+10*pq+(G.veg>0?(G.veg>=G.fruit?4:2):0)+[0,3,5,7,8][Math.min(nvf,4)];
  const fat=Math.max(0,(hf?5:0)-2*bad)+(dr?dr.dq:0);
  const k=T.kc,en=(k>=400&&k<=800?7:k<400?7*Math.max(0,(k-150)/250):7*Math.max(0,1-(k-800)/500))+4*Math.min(1,T.p/25)+4*Math.min(1,T.fb/10);
- const pen=(dr&&dr.soda?5:0)+(fry?4:0)+(proc?4:0)+Math.round(Math.max(0,Math.min(10,(k-1000)/60)));
+ const pen=(dr&&dr.soda?5:0)+(fry?4:0)+(proc?4:0)+Math.round(Math.max(0,Math.min(20,(k-900)/50)))+Math.round(Math.max(0,Math.min(25,(plate-800)/40)));
  const score=Math.round(Math.max(1,Math.min(100,prop+qual+fat+en-pen)));
  // объяснение
  const N=[],pc=x=>Math.round(x*100)+'%';
@@ -534,6 +634,7 @@ function evaluate(cnt,drink){
  else N.push(['i','Молочные напитки можно, но в меру: 1–2 порции в день.',2]);
  if(k<400&&plate)N.push(['i',`${Math.round(k)} ккал — маловато для полноценного приёма пищи. Обычно это 400–800 ккал.`,7-en]);
  if(k>800)N.push(['m',`${Math.round(k)} ккал — тяжеловато для одного приёма пищи.`,7]);
+ if(plate>800)N.push(['m',`${Math.round(plate)} г еды — тарелка переполнена. Обычно хватает 500–700 г.`,8]);
  if(plate&&T.fb<7)N.push(['i',`Клетчатки ${f1(T.fb)} г. Её дают овощи, бобовые и цельные злаки.`,3]);
  const pos=N.filter(n=>n[0]==='p').sort((a,b)=>b[2]-a[2]).slice(0,2),neg=N.filter(n=>n[0]!=='p').sort((a,b)=>b[2]-a[2]).slice(0,4);
  return{score,T,s,G,prop,qual,fat,en,pen,notes:[...neg,...pos],plate}}
@@ -543,27 +644,27 @@ const arc=(r,a0,a1,sw=1)=>{const[x0,y0]=P(r,a0),[x1,y1]=P(r,a1);return`M${x0} ${
 $('#glaze').setAttribute('d',arc(391,198,252));
 const SEC=[{k:'vf',t:.5,a0:92,a1:268,col:'#8fd178',lab:'Овощи и фрукты · ½',la:[188,242,1,340]},{k:'g',t:.25,a0:272,a1:358,col:'#f0b54a',lab:'Злаки · ¼',la:[290,340,1,340]},{k:'p',t:.25,a0:2,a1:88,col:'#ff8f6b',lab:'Белок · ¼',la:[70,20,0,366]}];
 $('#labels').innerHTML=SEC.map((s,i)=>`<path id="lp${i}" d="${arc(s.la[3],s.la[0],s.la[1],s.la[2])}" fill="none"/><text><textPath href="#lp${i}" startOffset="50%" text-anchor="middle">${s.lab}</textPath></text>`).join('');
-$('#meter').innerHTML=SEC.map((s,i)=>`<path d="${arc(424,s.a0,s.a1)}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="9" stroke-linecap="round"/><path id="ma${i}" class="meterArc" d="${arc(424,s.a0,s.a1)}" pathLength="100" fill="none" stroke="${s.col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 100"/><path id="mt${i}" d="" fill="none"/>`).join('');
+$('#meter').innerHTML=SEC.map((s,i)=>`<path d="${arc(424,s.a0,s.a1)}" fill="none" style="stroke:var(--meterBg)" stroke-width="9" stroke-linecap="round"/><path id="ma${i}" class="meterArc" d="${arc(424,s.a0,s.a1)}" pathLength="100" fill="none" stroke="${s.col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 100"/><path id="mt${i}" d="" fill="none"/>`).join('');
 
 /* ---------- раскладка ---------- */
 const sv=$('#sv'),food=$('#food'),fats=$('#fats');
-function okSec(cat,x,y,pr){const m=pr*.72+8,d=Math.hypot(x-CX,y-CY);if(d>WR-pr*.5)return false;if(cat==='veg'||cat==='fruit')return x<=CX-m;if(cat==='grain')return x>=CX+m&&y<=CY-m;return x>=CX+m&&y>=CY+m}
+function okSec(cat,x,y,pr,lv=0){const m=pr*.72+8,d=Math.hypot(x-CX,y-CY);if(d>WR-pr*.5+(lv>0?70+lv*70:0))return false;if(lv>.45)return true;if(cat==='veg'||cat==='fruit')return x<=CX-m;if(cat==='grain')return x>=CX+m&&y<=CY-m;return x>=CX+m&&y>=CY+m}
 function place(p,r){
  if(p.cat==='fat')return[1092+R(r,-18,18),290+R(r,-18,18)];
- const big=p.n===1,pr=SC*(big?nom(p.sh)*(p.sh==='bread'||p.sh==='wwbread'?1.2:1):Math.min(80,28+p.n*6));
- const others=st.por.filter(o=>PR[o.p].cat===p.cat||(['veg','fruit'].includes(p.cat)&&['veg','fruit'].includes(PR[o.p].cat)));
+ const big=p.n===1,pr=Z(p.sh)*(big?nom(p.sh):Math.min(80,28+p.n*6));
+ const others=st.por.filter(o=>PR[o.p].cat===p.cat||(['veg','fruit'].includes(p.cat)&&['veg','fruit'].includes(PR[o.p].cat)));const lv=load().lvl;
  let best=null,bs=-1;
- for(let t=0,v=0;t<400&&v<26;t++){const x=R(r,CX-WR,CX+WR),y=R(r,CY-WR,CY+WR);if(!okSec(p.cat,x,y,pr))continue;v++;let md=999;for(const o of others)md=Math.min(md,Math.hypot(o.x-x,o.y-y));if(md>bs){bs=md;best=[x,y]}}
+ for(let t=0,v=0;t<400&&v<26;t++){const x=R(r,CX-WR,CX+WR),y=R(r,CY-WR,CY+WR);if(!okSec(p.cat,x,y,pr,lv))continue;v++;let md=999;for(const o of others)md=Math.min(md,Math.hypot(o.x-x,o.y-y));if(md>bs){bs=md;best=[x,y]}}
  if(!best){const c={veg:[CX-170,CY],fruit:[CX-170,CY],grain:[CX+130,CY-130],protein:[CX+130,CY+130]}[p.cat];best=[c[0]+R(r,-30,30),c[1]+R(r,-30,30)]}
  return best}
-function pieces(p,r){if(p.n===1)return[[0,0,R(r,-25,25),p.sh==='bread'||p.sh==='wwbread'?1.2:1]];const out=[],pr=nom(p.sh),cr=Math.min(80,22+p.n*6);
+function pieces(p,r){if(p.n===1)return[[0,0,R(r,-25,25),1]];const out=[],pr=nom(p.sh),cr=Math.min(80,22+p.n*6);
  for(let i=0;i<p.n;i++){let b=null,bs=-1;for(let t=0;t<14;t++){const a=R(r,0,6.283),d=Math.sqrt(r())*cr,x=Math.cos(a)*d,y=Math.sin(a)*d;let md=999;for(const q of out)md=Math.min(md,Math.hypot(q[0]-x,q[1]-y));if(md>bs){bs=md;b=[x,y]}}out.push([+b[0].toFixed(1),+b[1].toFixed(1),Math.round(R(r,0,360)),+R(r,.9,1.1).toFixed(2)])}return out}
-function porSVG(o){const p=PR[o.p];return`<g class="por" data-u="${o.u}" transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)})${PR[o.p].cat==='fat'?'':' scale('+SC+')'}" filter="url(#fPc)">`+o.pcs.map((q,i)=>`<g transform="translate(${q[0]} ${q[1]}) rotate(${q[2]}) scale(${q[3]})"><g class="pc">${shapeOf(p,rng(o.s+i*101))}</g></g>`).join('')+`</g>`}
+function porSVG(o){const p=PR[o.p];return`<g class="por" data-u="${o.u}" transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)})${PR[o.p].cat==='fat'?'':' scale('+Z(PR[o.p].sh)+')'}" filter="url(#fPc)">`+o.pcs.map((q,i)=>`<g transform="translate(${q[0]} ${q[1]}) rotate(${q[2]}) scale(${q[3]})"><g class="pc">${shapeOf(p,rng(o.s+i*101))}</g></g>`).join('')+`</g>`}
 function drawAll(){food.innerHTML='';fats.innerHTML='';st.por.forEach(o=>insertPor(o,false));drawDrink(false)}
 function insertPor(o,anim){const p=PR[o.p],layer=p.cat==='fat'?fats:food,tmp=document.createElementNS('http://www.w3.org/2000/svg','g');tmp.innerHTML=porSVG(o);const el=tmp.firstChild;
  if(p.n===1&&p.cat!=='fat'&&!['salmon','cod','avocado','bread','wwbread'].includes(p.sh))layer.prepend(el);else layer.append(el);
  if(anim&&!RM){el.querySelectorAll('.pc').forEach((c,i)=>c.animate([{transform:'translateY(-90px) scale(1.5) rotate(-12deg)',opacity:0},{transform:'translateY(5px) scale(.95)',opacity:1,offset:.72},{transform:'none',opacity:1}],{duration:560,delay:i*55,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
-  setTimeout(()=>{ripple(o.x,o.y,p.cat==='fat'?50:Math.min(150,nom(p.sh)*SC+20));$('#plate').animate([{transform:'scale(1)'},{transform:'scale(.993)'},{transform:'scale(1)'}],{duration:320,easing:'ease-out'})},300+Math.min(p.n,8)*40)}}
+  setTimeout(()=>{ripple(o.x,o.y,p.cat==='fat'?50:Math.min(150,nom(p.sh)*Z(p.sh)+20));$('#plate').animate([{transform:'scale(1)'},{transform:'scale(.993)'},{transform:'scale(1)'}],{duration:320,easing:'ease-out'})},300+Math.min(p.n,8)*40)}}
 function ripple(x,y,r0){if(RM)return;const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',r0);c.setAttribute('fill','none');c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','4');$('#fx').append(c);c.animate([{opacity:.7,transform:'scale(.7)'},{opacity:0,transform:'scale(1.35)'}],{duration:650,easing:'ease-out'}).onfinish=()=>c.remove();c.style.transformBox='fill-box';c.style.transformOrigin='center'}
 $('#plate').style.transformBox='fill-box';$('#plate').style.transformOrigin='center';
 function drawDrink(anim){const d=st.drink?PR[st.drink]:null,l=$('#liq'),h=$('#liqHl');$('#glassT').textContent=d?d.word:'напиток';
@@ -590,23 +691,24 @@ function toast(t){const tp=$('#tip');tp.innerHTML=t;const b=sv.getBoundingClient
 /* ---------- отрисовка панелей ---------- */
 let tab='veg',prevScore=null;
 const tween=(el,to,fmt,dur=700)=>{const from=+(el.dataset.v||0);el.dataset.v=to;if(RM||from===to){el.textContent=fmt(to);return}const t0=performance.now();const s=t=>{const k=Math.max(0,Math.min(1,(t-t0)/dur)),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(to-from)*e);if(k<1)requestAnimationFrame(s)};requestAnimationFrame(s)};
-const scol=s=>s>=75?'#93dd7c':s>=50?'#ffd35c':'#ff6a3d';
+const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const scol=s=>s>=75?cv('--ok'):s>=50?cv('--warn'):cv('--bad');
 const VERD=[[90,'Эталонная тарелка','Именно так её и задумывали в Гарварде.'],[75,'Отличный приём пищи','Пара штрихов — и будет эталон.'],[55,'Неплохо','Основа есть, но баланс можно подтянуть.'],[35,'Есть над чем поработать','Смотри подсказки ниже.'],[0,'Далеко от гарвардской','Начни с овощей: им положена половина тарелки.']];
 let mtT;function mini(t){if(innerWidth>900)return;const m=$('#mt');m.textContent=t;m.classList.add('show');clearTimeout(mtT);mtT=setTimeout(()=>m.classList.remove('show'),1800)}
-function commit(){save();renderSide();renderList();$('#hint').style.display=st.por.some(o=>PR[o.p].cat!=='fat')?'none':''}
+function commit(){save();renderSide();renderList();applyLoad();renderTracker();$('#hint').style.display=st.por.some(o=>PR[o.p].cat!=='fat')?'none':''}
 function renderSide(){const c=counts(),E=evaluate(c,st.drink);prevScore=E?E.score:null;
  if(!E){$('#sc').textContent='—';$('#sc').dataset.v=0;$('#ringArc').setAttribute('stroke-dasharray','0 100');$('#verdict').textContent='Пока пусто';$('#vsub').textContent='Добавь продукты, и балл посчитается сам.';$('#notes').innerHTML='';$('#parts').innerHTML='';}
  else{tween($('#sc'),E.score,v=>Math.round(v));$('#ringArc').setAttribute('stroke-dasharray',`${E.score} 100`);$('#ringArc').setAttribute('stroke',scol(E.score));const v=VERD.find(v=>E.score>=v[0]);$('#verdict').textContent=v[1];$('#vsub').textContent=v[2];
   $('#notes').innerHTML=E.notes.map(n=>`<li class="${n[0]==='p'?'':n[0]}">${n[1]}</li>`).join('');
   const parts=[['Пропорции',E.prop,45],['Качество продуктов',E.qual,30],['Масла и напиток',E.fat,10],['Энергия и сытость',E.en,15]];
-  $('#parts').innerHTML=parts.map(([n,v,m])=>`<div class="part"><span>${n}</span><span>${Math.round(v)} / ${m}</span><div class="bar"><i style="width:${(v/m*100).toFixed(1)}%;background:${scol(v/m*100)}"></i></div></div>`).join('')+(E.pen?`<div class="part"><span>Штрафы</span><span style="color:#ff9a7a">−${E.pen}</span></div>`:'')}
+  $('#parts').innerHTML=parts.map(([n,v,m])=>`<div class="part"><span>${n}</span><span>${Math.round(v)} / ${m}</span><div class="bar"><i style="width:${(v/m*100).toFixed(1)}%;background:${scol(v/m*100)}"></i></div></div>`).join('')+(E.pen?`<div class="part"><span>Штрафы</span><span style="color:var(--bad)">−${E.pen}</span></div>`:'')}
  const T=E?E.T:{kc:0,p:0,f:0,c:0,fb:0};tween($('#kc'),Math.round(T.kc),v=>Math.round(v));$('#kday').textContent=T.kc?`≈ ${Math.round(T.kc/20)}% от 2000 ккал в день`:'';
  [['#mp',T.p],['#mf',T.f],['#mc',T.c],['#mfb',T.fb]].forEach(([s,v])=>tween($(s),Math.round(v*10)/10,x=>g(x)+' г'));
  const ep=T.p*4,ef=T.f*9,ec=T.c*4,es=ep+ef+ec||1;$('#ep').style.width=(ep/es*100)+'%';$('#ef').style.width=(ef/es*100)+'%';$('#ec').style.width=(ec/es*100)+'%';
  $('#elab').textContent=T.kc?`Калории: белки ${Math.round(ep/es*100)}%, жиры ${Math.round(ef/es*100)}%, углеводы ${Math.round(ec/es*100)}%.`:'Доли калорий из белков, жиров и углеводов.';
  const S=E&&E.plate?E.s:{vf:0,g:0,p:0};
  $('#shares').innerHTML=SEC.map(s=>`<div class="sh"><i style="background:${s.col}"></i><span>${s.lab.split(' · ')[0]}</span><span>${Math.round(S[s.k]*100)}% из ${s.t*100}%</span></div>`).join('');
- SEC.forEach((s,i)=>{const v=S[s.k],f=Math.min(1,v/s.t)*100,over=v>s.t+.08;const el=$('#ma'+i);el.setAttribute('stroke-dasharray',`${f.toFixed(1)} 100`);el.setAttribute('stroke',over?'#ff6a3d':s.col)});
+ SEC.forEach((s,i)=>{const v=S[s.k],f=Math.min(1,v/s.t)*100,over=v>s.t+.08;const el=$('#ma'+i);el.setAttribute('stroke-dasharray',`${f.toFixed(1)} 100`);el.setAttribute('stroke',over?cv('--bad'):s.col)});
  const ids=Object.keys(c);const rows=ids.map(id=>{const p=PR[id],m=c[id];return`<li>${icon(p)}<span>${p.name}<small>${m*p.gr} г · ${Math.round(p.kc*m)} ккал</small></span><span class="qty"><button data-m="${id}" aria-label="Убрать порцию">−</button><b>${m}</b><button data-a="${id}" aria-label="Добавить порцию">+</button></span></li>`});
  if(st.drink){const p=PR[st.drink];rows.push(`<li>${icon(p)}<span>${p.name}<small>${p.gr} мл · ${Math.round(p.kc)} ккал</small></span><span class="qty"><button data-a="${p.id}" aria-label="Убрать напиток">×</button></span></li>`)}
  $('#comp').innerHTML=rows.join('')||'<p class="empty">Тут появится всё, что лежит на тарелке.</p>'}
@@ -636,7 +738,65 @@ $('#pStud').onclick=()=>preset(['fries','sausage','whitebread','mayo','soda']);
 const RU=[['broccoli','Овощи — больше всего','Чем разнообразнее и цветнее, тем лучше. Картофель и фри овощами не считаются.'],['strawberry','Фрукты — каждый день','Любые цвета, лучше целыми, а не в соке. Вместе с овощами занимают половину тарелки.'],['buckwheat','Цельные злаки — четверть','Гречка, бурый рис, булгур, овсянка, цельнозерновой хлеб. Белый рис и батон ограничивать.'],['salmon','Полезный белок — четверть','Рыба, птица, бобовые, орехи. Красное мясо ограничить, колбасы и бекон исключить.'],['olive','Полезные масла','Оливковое, подсолнечное и другие растительные масла в меру. Сливочное масло ограничить.'],['water','Вода','Вода, чай или кофе без сахара. Молоко 1–2 порции в день, сок — маленький стакан, сладкую газировку не пить.']];
 $('#ruleGrid').innerHTML=RU.map(([id,h,t])=>`<div class="rule">${icon(PR[id])}<div><h3>${h}</h3><p>${t}</p></div></div>`).join('');
 
-renderTabs();drawAll();commit();
+/* ---------- переполнение ---------- */
+function load(){let g=0;for(const o of st.por){const p=PR[o.p];if(p.cat!=='fat')g+=p.gr}const E=evaluate(counts(),st.drink),k=E?E.T.kc:0;return{g,k,lvl:Math.max(0,Math.min(1,Math.max((g-750)/450,(k-950)/650)))}}
+let prevLvl=0;
+function applyLoad(){const L=load(),lv=L.lvl;$('#cwc').setAttribute('r',lv>0?440:332);
+ food.style.filter=lv>0?`saturate(${(1-.5*lv).toFixed(2)}) brightness(${(1-.1*lv).toFixed(2)}) sepia(${(.25*lv).toFixed(2)})`:'';
+ const r=rng(42),n=Math.round(lv*26);let m='';
+ for(let i=0;i<n;i++){const a=R(r,0,360),d=R(r,i%3?250:310,i%3?395:380),[x,y]=P(d,a),t=i%4;
+  if(t===0)m+=`<ellipse cx="${x}" cy="${y}" rx="${R(r,14,30).toFixed(1)}" ry="${R(r,8,18).toFixed(1)}" transform="rotate(${a|0} ${x} ${y})" fill="#c99a2e" opacity=".28" filter="url(#fGrease)"/>`;
+  else if(t===1)m+=`<path d="M${x} ${y}q${R(r,10,30).toFixed(1)} ${R(r,-12,12).toFixed(1)} ${R(r,30,60).toFixed(1)} ${R(r,-6,6).toFixed(1)}" stroke="#9c3b22" stroke-opacity=".35" stroke-width="${R(r,5,10).toFixed(1)}" stroke-linecap="round" fill="none" filter="url(#fGrease)"/>`;
+  else m+=Array.from({length:6},()=>`<circle cx="${(x+R(r,-18,18)).toFixed(1)}" cy="${(y+R(r,-18,18)).toFixed(1)}" r="${R(r,1.4,3.6).toFixed(1)}" fill="${pick(r,['#8a5a2b','#c49a52','#5b3a1c'])}" opacity=".8"/>`).join('')}
+ $('#mess').innerHTML=m;
+ $('#over').setAttribute('opacity',lv>0?1:0);$('#overT').textContent=L.k>950&&(L.k-950)/650>=(L.g-750)/450?`Перебор: ${Math.round(L.k)} ккал`:`Перебор: ${Math.round(L.g)} г еды`;
+ if(lv>prevLvl+.04&&!RM){$('#plate').animate([{transform:'rotate(0)'},{transform:'rotate(-1.2deg)'},{transform:'rotate(1deg)'},{transform:'rotate(-.5deg)'},{transform:'rotate(0)'}],{duration:600,easing:'ease-out'})}
+ prevLvl=lv;
+ const pct=Math.min(100,L.g/700*100);$('#fillT').textContent=`Наполненность тарелки: ${Math.round(L.g)} г из ~700 г`;$('#fillB').style.width=pct+'%';$('#fillB').style.background=L.g>900?cv('--bad'):L.g>700?cv('--warn'):cv('--ok')}
+
+/* ---------- цветовые схемы ---------- */
+function setScheme(k){document.documentElement.dataset.scheme=k;document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));try{localStorage.setItem('hplate.scheme',k)}catch(e){}if(typeof renderSide==='function'){renderSide();applyLoad()}}
+document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>setScheme(b.dataset.s));
+let sch='crimson';try{sch=localStorage.getItem('hplate.scheme')||'crimson'}catch(e){}
+
+/* ---------- трекер дней ---------- */
+let days={};try{days=JSON.parse(localStorage.getItem('hplate.days')||'{}')||{}}catch(e){}
+const pad=n=>String(n).padStart(2,'0'),dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,TODAY=new Date();TODAY.setHours(0,0,0,0);
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const saveDays=()=>{try{localStorage.setItem('hplate.days',JSON.stringify(days))}catch(e){}};
+const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
+let calM=new Date(TODAY.getFullYear(),TODAY.getMonth(),1);
+const MON=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+function renderTracker(){let cur=0,d=days[dkey(TODAY)]!==undefined?TODAY:addD(TODAY,-1);while(days[dkey(d)]!==undefined){cur++;d=addD(d,-1)}
+ const ks=Object.keys(days).sort();let best=0,run=0,prev=null;for(const k of ks){const [y,m,dd]=k.split('-').map(Number),dt=new Date(y,m-1,dd);run=prev&&Math.round((dt-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=dt}
+ let mon=0;for(let i=0;i<30;i++)if(days[dkey(addD(TODAY,-i))]!==undefined)mon++;
+ $('#sCur').textContent=cur;$('#sBest').textContent=best;$('#sMon').textContent=mon;$('#chip').innerHTML=`Серия: <b>${cur} ${plural(cur,'день','дня','дней')}</b>`;
+ const sc=prevScore,tk=dkey(TODAY),done=days[tk]!==undefined;
+ $('#todayT').textContent=done?(days[tk]?`Сегодня засчитано: тарелка на ${days[tk]} баллов. Так держать!`:'Сегодня отмечено вручную. Так держать!'):sc===null?'Собери тарелку на 70+ баллов, и её можно будет засчитать за сегодня.':sc>=70?`Текущая тарелка набрала ${sc} баллов, её можно засчитать за сегодня.`:`Сейчас ${sc} баллов. Чтобы засчитать день, нужно 70 или больше.`;
+ $('#markScore').disabled=!(sc!==null&&sc>=70&&(!done||days[tk]<sc));$('#markManual').textContent=done?'Снять отметку':'Отметить вручную';
+ $('#calT').textContent=`${MON[calM.getMonth()]} ${calM.getFullYear()}`;$('#calN').disabled=calM.getFullYear()===TODAY.getFullYear()&&calM.getMonth()===TODAY.getMonth();
+ const first=new Date(calM),off=(first.getDay()+6)%7,start=addD(first,-off);let h=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>`<span class="dw">${x}</span>`).join('');
+ for(let i=0;i<42;i++){const dt=addD(start,i),k=dkey(dt),v=days[k];if(i>=35&&dt.getMonth()!==calM.getMonth())break;h+=`<button class="day${v!==undefined?' on':''}${k===tk?' tod':''}${dt.getMonth()!==calM.getMonth()?' out':''}" data-d="${k}"${dt>TODAY?' disabled':''} aria-label="${dt.getDate()} ${MON[dt.getMonth()].toLowerCase()}${v!==undefined?', отмечен':''}">${dt.getDate()}${v?`<small>${v}</small>`:''}</button>`}
+ $('#cal').innerHTML=h}
+$('#cal').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled)return;const k=b.dataset.d;if(days[k]!==undefined)delete days[k];else days[k]=0;saveDays();renderTracker()});
+$('#markScore').onclick=()=>{if(prevScore===null)return;days[dkey(TODAY)]=prevScore;saveDays();renderTracker()};
+$('#markManual').onclick=()=>{const k=dkey(TODAY);if(days[k]!==undefined)delete days[k];else days[k]=0;saveDays();renderTracker()};
+$('#calP').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);renderTracker()};
+$('#calN').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);renderTracker()};
+
+/* ---------- спортсмены ---------- */
+const AV={ball:'<circle r="20" fill="#fff" stroke="#222" stroke-width="2"/><path d="M0 -7l6.6 4.8-2.5 7.7h-8.2l-2.5-7.7z" fill="#222"/><path d="M0 -7V-20M6.6 -2.2L18 -6M4.1 5.5l8 10M-4.1 5.5l-8 10M-6.6 -2.2L-18 -6" stroke="#222" stroke-width="1.6"/>',
+ tennis:'<circle r="20" fill="#d6e84a"/><path d="M-18 -9Q-4 0 -18 9M18 -9Q4 0 18 9" fill="none" stroke="#fff" stroke-width="3"/>',
+ nfl:'<ellipse rx="22" ry="13" fill="#8a4a23" transform="rotate(-30)"/><path d="M-9 5L9 -5M-6 -1l3 5M-2 -3l3 5M2 -5l3 5" stroke="#fff" stroke-width="1.8" transform="rotate(0)"/>'};
+const ATH=[['Том Брэди','американский футбол, 7 побед в Супербоуле','nfl','Около 80% рациона — овощи, фрукты, цельные злаки и бобовые, остальное — нежирный белок: рыба и курица. Белый сахар и белую муку почти не ест.',['Овощи ½','Цельные злаки','Полезный белок','Без сахара'],'https://www.medicalnewstoday.com/articles/tom-brady-diet','Medical News Today'],
+ ['Криштиану Роналду','футбол, 5 «Золотых мячей»','ball','Основа — рыба, курица, овощи и салаты, много воды. По словам его бывшего личного повара, никаких сладостей и читмилов даже в выходные.',['Овощи ½','Полезный белок','Вода','Без сахара'],'https://gulfnews.com/sport/football/no-cheat-days-his-discipline-is-unique-ex-chef-reveals-ronaldos-diet-plan-1.500519214','Gulf News'],
+ ['Новак Джокович','теннис, 24 титула Большого шлема','tennis','С 2010 года не ест глютен. Основа рациона — овощи, бобовые, орехи и семена, иногда рыба; сахар почти исключил.',['Овощи ½','Бобовые и орехи','Полезные жиры','Без сахара'],'https://olympics.com/en/news/novak-djokovic-gluten-free-diet','Olympics.com']];
+$('#athGrid').innerHTML=ATH.map(([n,sp,av,t,tags,u,src])=>`<article class="card"><header><svg class="av" viewBox="-32 -32 64 64" aria-hidden="true"><circle r="31" fill="var(--soft2)"/>${AV[av]}</svg><div><h3>${n}</h3><div class="sp">${sp}</div></div></header><p>${t}</p><div class="plate">${tags.map(x=>`<span class="y">✓ ${x}</span>`).join('')}</div><a href="${u}" target="_blank" rel="noopener">Источник: ${src}</a></article>`).join('');
+
+/* подписи ячеек таблицы на телефоне */
+document.querySelectorAll('.stack').forEach(t=>{const h=[...t.rows[0].cells].map(c=>c.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+
+setScheme(sch);renderTabs();drawAll();commit();
 }
 </script>
 </body>
