@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Гарвардская тарелка</title>
-<meta name="claude:search" content="Интерактивный конструктор гарвардской тарелки: добавляешь продукты, и они с анимацией ложатся в свою часть большой нарисованной тарелки, а при перебое тарелка переполняется. Сайт считает калории и КБЖУ, ставит балл от 1 до 100, ведёт календарь дней правильного питания и рассказывает о принципах и спортсменах с похожим рационом. Три цветовые схемы: слоновая кость с малиновым, тёмно-зелёная и графитовая.">
+<meta name="claude:search" content="Интерактивный конструктор гарвардской тарелки: добавляешь продукты, и они с анимацией ложатся в свою часть большой нарисованной тарелки, а при перебое тарелка переполняется. Сайт считает калории и КБЖУ, ставит балл от 1 до 100, ведёт календарь дней правильного питания и рассказывает о принципах и спортсменах с похожим рационом. Светлая тема: слоновая кость и гарвардский малиновый.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -12,11 +12,9 @@
 /* VOICE: спокойный, академичный, как издание Гарвардской школы общественного здравоохранения, но живой и игровой
    IDEA: обеденный стол с салфеткой и белой керамической тарелкой; еду кладёшь руками, лишнее видно сразу
    PICTURE: большая SVG-тарелка, еда падает кусочками в свой сектор, при перебое тарелка переполняется и пачкается
-   COLOUR and TYPE: три схемы (Гарвард: слоновая кость + малиновый; Базилик; Графит); Crimson Pro + Source Sans 3
+   COLOUR and TYPE: слоновая кость + гарвардский малиновый; Crimson Pro + Source Sans 3
    LAYOUT: каталог слева, тарелка в центре, балл и КБЖУ справа; ниже трекер дней, принципы, спортсмены, методика */
 :root,[data-scheme=crimson]{color-scheme:light;--bg:#f5efe3;--bg3:#ece3d1;--panel:#fffaf0;--ink:#231b18;--acc:#a51c30;--accInk:#fff;--mat:#e6dac4;--matLine:#a51c30;--ok:#2f8a3e;--warn:#c88a00;--bad:#c4312b;--hdr:rgba(245,239,227,.9);--meterBg:rgba(35,27,24,.10);--shadow:rgba(60,30,10,.22)}
-[data-scheme=basil]{color-scheme:dark;--bg:#163327;--bg3:#11291f;--panel:rgba(10,30,22,.5);--ink:#f4f1e8;--acc:#ff6a3d;--accInk:#2a0d02;--mat:#1d4434;--matLine:#ffd35c;--ok:#93dd7c;--warn:#ffd35c;--bad:#ff6a3d;--hdr:rgba(22,51,39,.88);--meterBg:rgba(255,255,255,.1);--shadow:rgba(0,10,5,.6)}
-[data-scheme=slate]{color-scheme:dark;--bg:#1b1e22;--bg3:#15171a;--panel:#22262b;--ink:#eeece6;--acc:#e0566a;--accInk:#fff;--mat:#2a2f35;--matLine:#c9b27c;--ok:#8fd19a;--warn:#e6c066;--bad:#ff7a6b;--hdr:rgba(27,30,34,.9);--meterBg:rgba(255,255,255,.1);--shadow:rgba(0,0,0,.6)}
 :root{--mut:color-mix(in srgb,var(--ink) 64%,transparent);--line:color-mix(in srgb,var(--ink) 13%,transparent);--soft:color-mix(in srgb,var(--ink) 6%,transparent);--soft2:color-mix(in srgb,var(--ink) 11%,transparent);--ease:cubic-bezier(.22,.8,.24,1);--serif:"Crimson Pro",Georgia,"Times New Roman",serif;--sans:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
@@ -207,11 +205,6 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:15px;display:flex;g
  <a class="logo" href="#app"><svg width="32" height="32" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#fbfbf6" stroke="var(--line)"/><circle cx="15" cy="15" r="10" fill="#eef0e8"/><path d="M15 5a10 10 0 0 0 0 20z" fill="#8fd178"/><path d="M15 5a10 10 0 0 1 10 10H15z" fill="#f0b54a"/><path d="M25 15a10 10 0 0 1-10 10V15z" fill="#ff8f6b"/></svg><i>Healthy Plate</i><span>конструктор гарвардской тарелки</span></a>
  <nav><a href="#app">Конструктор</a><a href="#tracker">Трекер</a><a href="#rules">Принципы</a><a href="#athletes">Спортсмены</a><a href="#method">Как считаем</a></nav>
  <a class="streakChip" href="#tracker" id="chip">Серия: <b>0 дней</b></a>
- <div class="schemes" role="group" aria-label="Цветовая схема">
-  <button class="sw" data-s="crimson" style="--a:#f5efe3;--b:#a51c30" title="Гарвард: слоновая кость и малиновый" aria-label="Схема Гарвард"></button>
-  <button class="sw" data-s="basil" style="--a:#163327;--b:#ff6a3d" title="Базилик: тёмно-зелёный и томатный" aria-label="Схема Базилик"></button>
-  <button class="sw" data-s="slate" style="--a:#1b1e22;--b:#c9b27c" title="Графит: тёмный, малиновый и латунь" aria-label="Схема Графит"></button>
- </div>
 </header>
 
 <main class="app" id="app">
@@ -757,7 +750,7 @@ function applyLoad(){const L=load(),lv=L.lvl;$('#cwc').setAttribute('r',lv>0?440
 /* ---------- цветовые схемы ---------- */
 function setScheme(k){document.documentElement.dataset.scheme=k;document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));try{localStorage.setItem('hplate.scheme',k)}catch(e){}if(typeof renderSide==='function'){renderSide();applyLoad()}}
 document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>setScheme(b.dataset.s));
-let sch='crimson';try{sch=localStorage.getItem('hplate.scheme')||'crimson'}catch(e){}
+let sch='crimson';
 
 /* ---------- трекер дней ---------- */
 let days={};try{days=JSON.parse(localStorage.getItem('hplate.days')||'{}')||{}}catch(e){}
