@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Интерактивный конструктор гарвардской тарелки: добавляешь продукты, и они с анимацией ложатся в свою часть большой нарисованной тарелки, а при перебое тарелка переполняется. Сайт считает калории и КБЖУ, ставит балл от 1 до 100, ведёт календарь дней правильного питания и рассказывает о принципах и спортсменах с похожим рационом. Светлая тема: слоновая кость и гарвардский малиновый.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: спокойный, академичный, как издание Гарвардской школы общественного здравоохранения, но живой и игровой
    IDEA: обеденный стол с салфеткой и белой керамической тарелкой; еду кладёшь руками, лишнее видно сразу
@@ -24,16 +24,27 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);o
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 a{color:var(--acc)}
-header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:20px;padding:10px max(2vw,16px);background:var(--hdr);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);white-space:nowrap}
-.logo i{font:600 25px/1 var(--serif);font-style:normal;letter-spacing:.01em}
-.logo span{font:400 15px var(--sans);color:var(--mut);border-left:1px solid var(--line);padding-left:10px}
-nav{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto}
-nav a{color:var(--mut);text-decoration:none;font-size:15px}nav a:hover{color:var(--ink)}
-.schemes{display:flex;align-items:center;gap:6px}
-.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);padding:0;background:conic-gradient(var(--a) 0 50%,var(--b) 0)}
-.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
-.streakChip{font-size:14px;color:var(--mut);white-space:nowrap;text-decoration:none}.streakChip b{color:var(--ink)}
+header.top{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:24px;height:68px;padding:0 max(2.4vw,16px);background:var(--hdr);backdrop-filter:blur(12px) saturate(1.2);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.logo svg{flex:none}
+.logo b{display:flex;flex-direction:column;gap:3px;font-weight:400}
+.logo i{font:600 25px/1 var(--serif);font-style:normal;letter-spacing:.005em}
+.logo span{font:600 10.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+nav{display:flex;justify-content:center;gap:clamp(14px,1.8vw,30px);min-width:0}
+nav a{position:relative;color:var(--mut);text-decoration:none;font:500 15px/1 var(--sans);letter-spacing:.01em;white-space:nowrap;padding:8px 0;transition:color .2s}
+nav a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1.5px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+nav a:hover{color:var(--ink)}nav a:hover::after,nav a.on::after{transform:scaleX(1)}nav a.on{color:var(--ink)}
+.hr{display:flex;align-items:center;gap:12px}
+.schemes{display:flex;align-items:center;gap:5px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--soft)}
+.sw{width:22px;height:22px;border-radius:50%;border:0;padding:0;background:conic-gradient(var(--b) 0 50%,var(--a) 0);box-shadow:0 0 0 1px var(--line) inset;transition:transform .2s,box-shadow .2s}
+.sw:hover{transform:scale(1.1)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--ink)}
+.streakChip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;font:500 14px/1 var(--sans);color:var(--mut);white-space:nowrap;text-decoration:none;transition:background .2s}.streakChip:hover{background:var(--soft)}.streakChip b{color:var(--ink);font-weight:700}
+.streakChip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}.streakChip.zero::before{background:var(--line)}
+.menuBtn{display:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--soft);padding:0;place-items:center}
+.menuBtn i,.menuBtn i::before,.menuBtn i::after{display:block;width:16px;height:1.6px;background:var(--ink);border-radius:2px;position:relative;transition:transform .3s var(--ease),background .2s}
+.menuBtn i::before,.menuBtn i::after{content:"";position:absolute;left:0}.menuBtn i::before{top:-5px}.menuBtn i::after{top:5px}
+.menuBtn[aria-expanded=true] i{background:transparent}.menuBtn[aria-expanded=true] i::before{transform:translateY(5px) rotate(45deg)}.menuBtn[aria-expanded=true] i::after{transform:translateY(-5px) rotate(-45deg)}
 .btn{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:9px 16px;min-height:42px;font-size:15px;font-weight:600;transition:background .2s,transform .2s}
 .btn:hover{background:var(--soft2);transform:translateY(-1px)}
 .btn.main{background:var(--acc);border-color:var(--acc);color:var(--accInk)}.btn.main:hover{filter:brightness(1.08)}
@@ -150,12 +161,13 @@ nav a{color:var(--mut);text-decoration:none;font-size:15px}nav a:hover{color:var
 .why h3{margin:0 0 6px;font:600 23px/1.15 var(--serif)}
 .why p{margin:0;color:var(--mut);font-size:16px}
 .why .big{font:600 44px/1 var(--serif);color:var(--acc);display:block;margin-bottom:8px}
-.ath{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.ath{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.ath.ppl{grid-template-columns:repeat(4,minmax(0,1fr))}.ppl .card{padding:20px}.ppl .card .av{width:44px;height:44px}.ppl .card h3{font-size:clamp(18px,1.38vw,20px);white-space:nowrap}.ppl .card .sp{font-size:13.5px}
+h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px}
-.card header{display:flex;gap:14px;align-items:center}
-.card .av{width:64px;height:64px;flex:none}
-.card h3{margin:0;font:600 25px/1.1 var(--serif)}
-.card .sp{color:var(--mut);font-size:15px}
+.card header{display:flex;gap:12px;align-items:center;min-height:56px}
+.card .av{width:52px;height:52px;flex:none}
+.card h3{margin:0 0 2px;font:600 clamp(20px,1.55vw,24px)/1.1 var(--serif);letter-spacing:-.005em}
+.card .sp{color:var(--mut);font-size:14px;line-height:1.35}
 .card p{margin:0;font-size:16px}
 .card .plate{display:flex;gap:6px;flex-wrap:wrap}
 .card .plate span{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--mut)}
@@ -192,8 +204,14 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:15px;display:flex;g
 
 @media (max-width:1240px){
  .app{grid-template-columns:300px minmax(0,1fr)}
+ .ath.ppl{grid-template-columns:repeat(2,minmax(0,1fr))}
  .side{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
- nav{display:none}
+ header.top{grid-template-columns:auto 1fr auto}
+ .menuBtn{display:grid}
+ nav{position:absolute;top:100%;right:max(2.4vw,16px);flex-direction:column;align-items:stretch;gap:0;min-width:220px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px var(--shadow);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .25s var(--ease),visibility .2s}
+ nav.open{opacity:1;visibility:visible;transform:none}
+ nav a{padding:12px 14px;border-radius:10px}nav a::after{display:none}nav a:hover{background:var(--soft)}
+ .hr{grid-column:3}
 }
 @media (max-width:900px){
  .app{grid-template-columns:minmax(0,1fr)}
@@ -205,8 +223,8 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:15px;display:flex;g
  .stage svg{max-height:none}
 }
 @media (max-width:600px){
- header.top{gap:10px}.logo span,.streakChip{display:none}.schemes{margin-left:auto}
- .rules,.ath,.why{grid-template-columns:minmax(0,1fr)}.src{columns:1}
+ header.top{gap:10px;height:60px}.logo i{font-size:22px}.logo span{font-size:9.5px}.streakChip{display:none}
+ .rules,.ath,.ath.ppl,.why{grid-template-columns:minmax(0,1fr)}.src{columns:1}
  .score{grid-template-columns:100px minmax(0,1fr)}.ring{width:100px;height:100px}.ring .n{font-size:42px}
  .macros{grid-template-columns:repeat(2,minmax(0,1fr))}
  .stat b{font-size:32px}
@@ -217,13 +235,16 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:15px;display:flex;g
 </head>
 <body>
 <header class="top">
- <a class="logo" href="#app"><svg width="32" height="32" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#fbfbf6" stroke="var(--line)"/><circle cx="15" cy="15" r="10" fill="#eef0e8"/><path d="M15 5a10 10 0 0 0 0 20z" fill="#8fd178"/><path d="M15 5a10 10 0 0 1 10 10H15z" fill="#f0b54a"/><path d="M25 15a10 10 0 0 1-10 10V15z" fill="#ff8f6b"/></svg><i>Healthy Plate</i><span>Конструктор гарвардской тарелки</span></a>
- <nav><a href="#app">Конструктор</a><a href="#tracker">Трекер</a><a href="#rules">Принципы</a><a href="#athletes">Спортсмены</a><a href="#people">Примеры людей</a><a href="#method">Как считаем</a></nav>
- <a class="streakChip" href="#tracker" id="chip">Серия: <b>0 дней</b></a>
+ <a class="logo" href="#app"><svg width="32" height="32" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#fbfbf6" stroke="var(--line)"/><circle cx="15" cy="15" r="10" fill="#eef0e8"/><path d="M15 5a10 10 0 0 0 0 20z" fill="#8fd178"/><path d="M15 5a10 10 0 0 1 10 10H15z" fill="#f0b54a"/><path d="M25 15a10 10 0 0 1-10 10V15z" fill="#ff8f6b"/></svg><b><i>Healthy Plate</i><span>Гарвардская тарелка</span></b></a>
+ <nav id="nav"><a href="#app">Конструктор</a><a href="#tracker">Трекер</a><a href="#rules">Принципы</a><a href="#athletes">Спортсмены</a><a href="#people">Примеры людей</a><a href="#method">Как считаем</a></nav>
+ <div class="hr">
+ <a class="streakChip" href="#tracker" id="chip">Серия <b>0 дней</b></a>
  <div class="schemes" role="group" aria-label="Цветовая схема">
   <button class="sw" data-s="crimson" style="--a:#f5efe3;--b:#a51c30" title="Гарвард: слоновая кость и малиновый" aria-label="Схема Гарвард"></button>
   <button class="sw" data-s="basil" style="--a:#163327;--b:#ff6a3d" title="Базилик: тёмно-зелёный и томатный" aria-label="Схема Базилик"></button>
   <button class="sw" data-s="slate" style="--a:#1b1e22;--b:#c9b27c" title="Графит: тёмный, малиновый и латунь" aria-label="Схема Графит"></button>
+ </div>
+ <button class="menuBtn" id="menuBtn" aria-label="Меню" aria-expanded="false" aria-controls="nav"><i></i></button>
  </div>
 </header>
 
@@ -299,7 +320,7 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:15px;display:flex;g
     <g id="over" pointer-events="none" opacity="0" style="transition:opacity .5s"><rect x="360" y="842" width="280" height="46" rx="23" fill="#c4312b"/><text id="overT" x="500" y="873" text-anchor="middle" font-family="'Source Sans 3',sans-serif" font-size="22" font-weight="700" fill="#fff">Тарелка переполнена</text></g>
     <g id="hint" font-family="'Source Sans 3',sans-serif" text-anchor="middle" pointer-events="none">
      <text x="500" y="492" font-size="30" font-weight="600" fill="#9aa595">Тарелка пока пустая</text>
-     <text x="500" y="530" font-size="21" fill="#aab3a6">выбери продукт в списке слева</text>
+     <text x="500" y="530" font-size="21" fill="#aab3a6">выбери продукт в списке</text>
     </g>
     <g id="ram">
      <circle cx="1092" cy="290" r="106" fill="url(#gRim)"/>
@@ -411,7 +432,7 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:15px;display:flex;g
  <div class="wrap">
   <h2>Как это выглядит в обычной жизни</h2>
   <p class="lead">Четыре собирательных примера: разные люди, бюджеты и вкусы, а принцип один. Это не реальные люди, а типичные сценарии. Нажми «Собрать», и обед появится на тарелке.</p>
-  <div class="ath" id="peopleGrid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))"></div>
+  <div class="ath ppl" id="peopleGrid"></div>
  </div>
 </section>
 
@@ -949,7 +970,7 @@ const MON=['Январь','Февраль','Март','Апрель','Май','�
 function renderTracker(){let cur=0,d=days[dkey(TODAY)]!==undefined?TODAY:addD(TODAY,-1);while(days[dkey(d)]!==undefined){cur++;d=addD(d,-1)}
  const ks=Object.keys(days).sort();let best=0,run=0,prev=null;for(const k of ks){const [y,m,dd]=k.split('-').map(Number),dt=new Date(y,m-1,dd);run=prev&&Math.round((dt-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=dt}
  let mon=0;for(let i=0;i<30;i++)if(days[dkey(addD(TODAY,-i))]!==undefined)mon++;
- $('#sCur').textContent=cur;$('#sBest').textContent=best;$('#sMon').textContent=mon;$('#chip').innerHTML=`Серия: <b>${cur} ${plural(cur,'день','дня','дней')}</b>`;
+ $('#sCur').textContent=cur;$('#sBest').textContent=best;$('#sMon').textContent=mon;$('#chip').classList.toggle('zero',!cur);$('#chip').innerHTML=`Серия <b>${cur} ${plural(cur,'день','дня','дней')}</b>`;
  const sc=prevScore,tk=dkey(TODAY),done=days[tk]!==undefined;
  $('#todayT').textContent=done?(days[tk]?`Сегодня засчитано: тарелка на ${days[tk]} баллов. Так держать!`:'Сегодня отмечено вручную. Так держать!'):sc===null?'Собери тарелку на 70+ баллов, и её можно будет засчитать за сегодня.':sc>=70?`Текущая тарелка набрала ${sc} баллов, её можно засчитать за сегодня.`:`Сейчас ${sc} баллов. Чтобы засчитать день, нужно 70 или больше.`;
  $('#markScore').disabled=!(sc!==null&&sc>=70&&(!done||days[tk]<sc));$('#markManual').textContent=done?'Снять отметку':'Отметить вручную';
@@ -1038,6 +1059,11 @@ $('#shLk').onclick=async()=>{const u=shareLink();try{await navigator.clipboard.w
 function fromHash(){const m=location.hash.match(/^#p=([a-z0-9_.]*)(?:~([a-z0-9_]+))?$/);if(!m)return;const ids=m[1].split('.').filter(id=>PR[id]&&PR[id].cat!=='drink').slice(0,30);if(m[2]&&PR[m[2]]?.cat==='drink')ids.push(m[2]);if(ids.length)setTimeout(()=>preset(ids),RM?0:500)}
 addEventListener('hashchange',fromHash);
 
+const nav=$('#nav'),mb=$('#menuBtn');const setMenu=o=>{nav.classList.toggle('open',o);mb.setAttribute('aria-expanded',o)};
+mb.onclick=e=>{e.stopPropagation();setMenu(!nav.classList.contains('open'))};nav.addEventListener('click',()=>setMenu(false));
+document.addEventListener('click',e=>{if(nav.classList.contains('open')&&!nav.contains(e.target))setMenu(false)});addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+if('IntersectionObserver' in window){const links=[...nav.querySelectorAll('a')],secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+ const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-45% 0px -50% 0px'});secs.forEach(x=>so.observe(x))}
 setScheme(sch);renderTabs();drawAll();commit();fromHash();
 }
 </script>
